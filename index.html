@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PratiqueLab — Remote Laboratory Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #00bcd4;
+  --primary-dark: #0097a7;
+  --secondary: #3a3a3a;
+  --bg: #f5f7fa;
+  --bg-card: #ffffff;
+  --bg-hover: #f8fafc;
+  --bg-canvas: #fafafa;
+  --text: #1a1a2e;
+  --text-light: #6b7280;
+  --text-dim: #888888;
+  --border: #e0e0e0;
+  --input-bg: #ffffff;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+  --shadow: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.08);
+  --grid-color: rgba(0, 188, 212, 0.03);
+  --grid-line: rgba(0, 188, 212, 0.07);
+  --accent-glow: rgba(0, 188, 212, 0.3);
+}
+
+[data-theme="dark"] {
+  --bg: #0f1117;
+  --bg-card: #1a1d28;
+  --bg-hover: #222636;
+  --bg-canvas: #15181f;
+  --text: #e4e6eb;
+  --text-light: #9ca3af;
+  --text-dim: #9ca3af;
+  --border: #2d3148;
+  --input-bg: #1e2130;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  --grid-color: rgba(0, 188, 212, 0.04);
+  --grid-line: rgba(0, 188, 212, 0.08);
+}
+
+html, body {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ───── NAVBAR ───── */
+.navbar {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.logo { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.logo img { height: 48px; width: auto; }
+[data-theme="dark"] .logo img { filter: brightness(1.1); }
+
+.nav-links { display: flex; gap: 8px; align-items: center; }
+.nav-link {
+  padding: 9px 18px; border-radius: 10px;
+  background: transparent; color: var(--text-light);
+  font-weight: 500; font-size: 14px; cursor: pointer;
+  border: none; transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: inherit; text-decoration: none;
+}
+.nav-link:hover { background: var(--bg-hover); color: var(--text); text-decoration: none; }
+.nav-link.active { background: rgba(0,188,212,0.12); color: var(--primary); font-weight: 600; }
+
+.theme-toggle {
+  background: none; border: 1px solid var(--border);
+  cursor: pointer; color: var(--text);
+  padding: 8px 12px; border-radius: 10px; font-size: 16px;
+}
+.theme-toggle:hover { background: var(--bg-hover); }
+
+/* ───── BUTTONS ───── */
+.btn {
+  padding: 11px 22px; border-radius: 11px;
+  font-weight: 600; font-size: 14px; cursor: pointer;
+  transition: all 0.2s; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text);
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: inherit;
+}
+.btn:hover { background: var(--bg-hover); transform: translateY(-1px); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff; border: none;
+  box-shadow: 0 4px 14px rgba(0,188,212,0.3);
+}
+.btn-primary:hover { box-shadow: 0 6px 20px rgba(0,188,212,0.4); }
+.btn-danger { background: var(--danger); color: #fff; border: none; }
+.btn-success { background: var(--success); color: #fff; border: none; }
+.btn-small { padding: 7px 14px; font-size: 13px; border-radius: 8px; }
+.btn-large { padding: 15px 30px; font-size: 16px; border-radius: 13px; }
+
+/* ───── CARDS ───── */
+.card {
+  background: var(--bg-card); border-radius: 16px;
+  border: 1px solid var(--border); padding: 24px;
+  transition: all 0.3s;
+}
+.card-hover { cursor: pointer; }
+.card-hover:hover {
+  transform: translateY(-3px); box-shadow: var(--shadow-lg);
+  border-color: var(--primary);
+}
+
+/* ───── FORMS ───── */
+.form-group { margin-bottom: 18px; }
+.form-label {
+  display: block; font-size: 13px; font-weight: 600;
+  margin-bottom: 7px; color: var(--text-light);
+}
+.form-input, .form-select {
+  width: 100%; background: var(--input-bg);
+  border: 1px solid var(--border); border-radius: 11px;
+  padding: 12px 16px; font-size: 14px; color: var(--text);
+  outline: none; transition: all 0.2s; font-family: inherit;
+}
+.form-input:focus, .form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0,188,212,0.12);
+}
+
+/* ───── BADGES ───── */
+.badge {
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+
+/* ───── LAYOUT ───── */
+.container { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
+.grid { display: grid; gap: 20px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-auto { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.grid-tps { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+@media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+/* ───── SIDEBAR ───── */
+.layout-with-sidebar { display: flex; min-height: calc(100vh - 72px); }
+.sidebar-nav {
+  width: 250px; background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  padding: 24px 16px; flex-shrink: 0;
+  position: sticky; top: 72px;
+  height: calc(100vh - 72px); overflow-y: auto;
+}
+.sidebar-section {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--text-light); padding: 8px 12px; margin-bottom: 8px;
+}
+.sidebar-link {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 11px;
+  color: var(--text-light); font-weight: 500; font-size: 14px;
+  margin-bottom: 4px; transition: all 0.2s;
+  cursor: pointer; border: none; background: transparent;
+  width: 100%; text-align: left; font-family: inherit;
+}
+.sidebar-link:hover { background: var(--bg-hover); color: var(--text); }
+.sidebar-link.active { background: rgba(0,188,212,0.12); color: var(--primary); font-weight: 600; }
+.sidebar-icon { font-size: 18px; }
+.main-content { flex: 1; min-width: 0; }
+
+/* ───── TABLES ───── */
+.table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.table th {
+  text-align: left; padding: 14px 16px; font-weight: 600;
+  color: var(--text-light); font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--border);
+}
+.table td { padding: 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+/* ───── PROGRESS ───── */
+.progress { width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+  border-radius: 4px; transition: width 0.6s ease;
+}
+
+/* ───── STATS ───── */
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px; transition: all 0.3s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.stat-label { font-size: 13px; color: var(--text-light); font-weight: 500; margin-bottom: 6px; }
+.stat-value { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+.stat-change { font-size: 12px; font-weight: 600; margin-top: 8px; }
+.stat-change.up { color: var(--success); }
+.stat-change.down { color: var(--danger); }
+
+/* ───── ALERTS ───── */
+.alert {
+  padding: 14px 18px; border-radius: 12px; font-size: 14px;
+  margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+}
+.alert-error { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+.alert-success { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.2); }
+.alert-info { background: rgba(59,130,246,0.1); color: var(--info); border: 1px solid rgba(59,130,246,0.2); }
+.alert-warning { background: rgba(245,158,11,0.1); color: var(--warning); border: 1px solid rgba(245,158,11,0.2); }
+
+/* ───── AVATAR ───── */
+.avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 15px; flex-shrink: 0;
+}
+.avatar-lg { width: 96px; height: 96px; font-size: 40px; }
+
+/* ───── TABS ───── */
+.tabs {
+  display: flex; gap: 4px; margin-bottom: 24px;
+  background: var(--bg-hover); padding: 5px;
+  border-radius: 13px; overflow-x: auto;
+}
+.tab-btn {
+  flex: 1; padding: 12px 18px; border-radius: 10px; border: none;
+  background: transparent; color: var(--text-light);
+  font-weight: 500; font-size: 13px; cursor: pointer;
+  white-space: nowrap; font-family: inherit; transition: all 0.2s;
+}
+.tab-btn.active {
+  background: var(--bg-card); color: var(--primary);
+  font-weight: 700; box-shadow: var(--shadow);
+}
+
+.slider { width: 100%; accent-color: var(--primary); margin: 8px 0; }
+
+.result-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px; border-radius: 12px;
+  background: var(--bg-hover); margin-bottom: 12px;
+}
+
+/* ───── MODAL ───── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 16px; backdrop-filter: blur(6px);
+}
+.modal {
+  background: var(--bg-card); border-radius: 14px;
+  width: 99vw; height: 96vh; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+}
+.modal-header {
+  padding: 14px 22px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--bg-card); flex-shrink: 0;
+}
+.modal-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.modal-close {
+  background: var(--bg-hover); border: none;
+  width: 36px; height: 36px; border-radius: 10px;
+  cursor: pointer; font-size: 18px; color: var(--text);
+}
+.modal-close:hover { background: var(--danger); color: #fff; }
+
+/* ───── HERO ───── */
+.hero {
+  padding: 100px 24px 80px; text-align: center;
+  background: linear-gradient(135deg, #e0f7fa 0%, #ffffff 50%, #f0f4ff 100%);
+  position: relative; overflow: hidden;
+}
+[data-theme="dark"] .hero { background: linear-gradient(135deg, #0f1117 0%, #0a1628 50%, #0d2137 100%); }
+.hero::before, .hero::after {
+  content: ''; position: absolute; border-radius: 50%; pointer-events: none;
+}
+.hero::before { top: -150px; right: -150px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,188,212,0.15), transparent 70%); }
+.hero::after { bottom: -200px; left: -150px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(0,188,212,0.08), transparent 70%); }
+
+/* ───── PAGES ───── */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ───── TOAST ───── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 14px 22px; border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  font-weight: 600; font-size: 14px; z-index: 9999;
+  animation: slideUp 0.3s;
+}
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.demo-banner {
+  background: linear-gradient(90deg, rgba(0,188,212,0.15), rgba(0,188,212,0.05));
+  border-bottom: 1px solid rgba(0,188,212,0.2);
+  padding: 8px 24px; text-align: center; font-size: 13px;
+  color: var(--text-light); font-weight: 500;
+}
+.demo-banner strong { color: var(--primary); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,188,212,0.3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,188,212,0.5); }
+
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+.chip {
+  padding: 6px 12px; border-radius: 8px;
+  background: var(--bg-hover); font-size: 11px;
+  color: var(--text-light); font-weight: 500;
+  display: inline-block;
+}
+
+/* ════════════════════════════════════════════════════════ */
+/* CIRCUIT BUILDER STYLES                                    */
+/* ════════════════════════════════════════════════════════ */
+.cb-container {
+  display: flex; flex: 1; overflow: hidden;
+  background: var(--bg); user-select: none;
+}
+.cb-sidebar {
+  width: 270px; background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  padding: 16px; overflow-y: auto; flex-shrink: 0;
+}
+.cb-sidebar-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--text);
+  margin-bottom: 12px; font-weight: 600;
+}
+.cb-component-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 10px;
+  cursor: grab; transition: all 0.2s; margin-bottom: 6px;
+  border: 1px solid transparent; background: var(--bg);
+}
+.cb-component-item:hover {
+  background: rgba(0,188,212,0.05);
+  border-color: rgba(0,188,212,0.25);
+}
+.cb-comp-icon {
+  width: 60px; height: 42px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: rgba(0,188,212,0.05);
+}
+.cb-comp-icon svg { width: 100%; height: 100%; }
+.cb-comp-info { flex: 1; min-width: 0; }
+.cb-comp-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.cb-comp-desc { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+.cb-canvas-container {
+  flex: 1; position: relative; overflow: hidden;
+  background: var(--bg-canvas);
+}
+.cb-canvas-container::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  pointer-events: none; z-index: 0;
+}
+.cb-canvas-container.wiring { cursor: crosshair; }
+.cb-circuit-canvas { width: 100%; height: 100%; position: relative; z-index: 1; }
+
+.cb-placed { position: absolute; cursor: move; z-index: 10; }
+.cb-placed:hover { z-index: 20; }
+.cb-placed .cb-body {
+  background: transparent; padding: 0;
+  display: flex; flex-direction: column; align-items: center;
+  transition: filter 0.2s; position: relative;
+}
+.cb-placed:hover .cb-body { filter: drop-shadow(0 0 6px rgba(0,188,212,0.5)); }
+.cb-placed .cb-svg-wrap {
+  display: block; transition: transform 0.25s ease;
+  position: relative; overflow: visible;
+}
+.cb-placed .cb-svg-wrap svg { width: 100%; height: 100%; display: block; }
+.cb-placed .cb-label {
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+  color: var(--text); margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.cb-placed .cb-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-light);
+}
+
+.cb-toolbar {
+  position: absolute; top: 50%; left: calc(100% + 8px);
+  transform: translateY(-50%);
+  display: none; flex-direction: column; gap: 3px; align-items: center;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 3px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  z-index: 35;
+}
+.cb-placed:hover .cb-toolbar { display: flex; }
+.cb-tb-btn {
+  width: 26px; height: 26px; border: none; border-radius: 6px;
+  background: transparent; cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 14px; color: var(--text-light); transition: all 0.15s;
+  padding: 0;
+}
+.cb-tb-btn:hover { background: rgba(0,188,212,0.15); color: var(--primary); }
+.cb-tb-sep { width: 18px; height: 1px; background: var(--border); margin: 1px 0; }
+
+.cb-port {
+  position: absolute; width: 12px; height: 12px;
+  border-radius: 50%; background: transparent;
+  border: 2px solid var(--primary); cursor: crosshair;
+  z-index: 25;
+  transition: left 0.25s, top 0.25s, transform 0.15s;
+}
+.cb-port:hover, .cb-port.active {
+  background: var(--primary);
+  box-shadow: 0 0 12px var(--accent-glow);
+  transform: scale(1.6);
+}
+.cb-port.connected {
+  background: var(--success); border-color: var(--success);
+}
+
+.cb-wires-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 5; pointer-events: none;
+}
+.cb-wires-svg .cb-hit { pointer-events: stroke; cursor: pointer; }
+.cb-wires-svg .cb-waypoint {
+  fill: var(--primary); stroke: #fff; stroke-width: 2;
+  cursor: pointer; pointer-events: all;
+}
+.cb-wires-svg .cb-waypoint:hover { fill: var(--danger); }
+
+.cb-properties {
+  width: 240px; background: var(--bg-card);
+  border-left: 1px solid var(--border);
+  padding: 16px; flex-shrink: 0; overflow-y: auto;
+}
+.cb-status {
+  padding: 9px 13px; border-radius: 10px;
+  font-size: 12px; margin-bottom: 12px; font-weight: 600;
+}
+.cb-status.ready { background: rgba(0,188,212,0.1); color: var(--primary); border: 1px solid rgba(0,188,212,0.2); }
+.cb-status.running { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.2); animation: pulse 1.5s infinite; }
+.cb-status.wiring { background: rgba(245,158,11,0.1); color: var(--warning); border: 1px solid rgba(245,158,11,0.2); animation: pulse 1s infinite; }
+
+.cb-result {
+  background: var(--bg-hover); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px; margin-bottom: 8px;
+}
+.cb-result-label {
+  font-size: 10px; color: var(--text-light); text-transform: uppercase;
+  letter-spacing: 1px; font-family: 'JetBrains Mono', monospace;
+}
+.cb-result-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px; font-weight: 700; margin-top: 4px;
+}
+
+.cb-empty {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%); text-align: center;
+  color: var(--text-light); pointer-events: none; z-index: 2;
+}
+.cb-empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+.cb-empty-text { font-size: 16px; font-weight: 500; }
+.cb-empty-sub { font-size: 13px; margin-top: 6px; opacity: 0.7; }
+
+.cb-warning {
+  padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;
+  font-size: 11px; line-height: 1.5; display: flex; gap: 8px; align-items: flex-start;
+}
+.cb-warning.danger { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); }
+.cb-warning.caution { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--warning); }
+.cb-warning.info { background: rgba(0,188,212,0.1); border: 1px solid rgba(0,188,212,0.3); color: var(--primary); }
+.cb-warning.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: var(--success); }
+
+.cb-led-on .cb-body { filter: drop-shadow(0 0 12px rgba(16,185,129,0.8)) !important; }
+.cb-led-burnt .cb-body { filter: drop-shadow(0 0 8px rgba(255,0,0,0.6)) !important; animation: pulse 0.3s ease-in-out 3; }
+
+kbd {
+  background: var(--bg-hover); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1px 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--text);
+}
+</style>
+</head>
+<body>
+
+
+<div class="demo-banner">
+  ⚡ <strong>Demo Mode</strong> — All data is local • Each TP has its own Circuit Builder • Login with any credentials
+</div>
+
+<nav class="navbar">
+  <div class="logo" onclick="navigate('home')">
+    <img src="" id="logoImg" alt="PratiqueLab">
+  </div>
+  <div class="nav-links" id="navLinks"></div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div style="position:relative; z-index:1; max-width:850px; margin:0 auto;">
+      <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(0,188,212,0.15); padding:10px 22px; border-radius:30px; margin-bottom:28px; font-size:13px; font-weight:600; color:var(--primary);">
+        ⚡ The Inverted Lab — Learn, Simulate, Control
+      </div>
+      <h1 style="font-size:clamp(38px, 6vw, 64px); font-weight:800; line-height:1.05; margin-bottom:24px; letter-spacing:-2px;">
+        Remote Electronics<br>
+        <span style="background:linear-gradient(135deg, var(--primary), var(--primary-dark)); -webkit-background-clip:text; background-clip:text; color:transparent;">Laboratory</span>
+      </h1>
+      <p style="font-size:19px; color:var(--text-light); line-height:1.7; max-width:640px; margin:0 auto 36px;">
+        PratiqueLab connects students to real ESP32 hardware through the web. Build circuits with TP-specific components, simulate, and control real equipment.
+      </p>
+      <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-large" onclick="navigate('register')">Get Started →</button>
+        <button class="btn btn-large" onclick="navigate('login')">Sign In</button>
+      </div>
+      <div style="display:flex; gap:48px; justify-content:center; margin-top:60px; flex-wrap:wrap;">
+        <div style="text-align:center;"><div style="font-size:36px; font-weight:800; color:var(--primary);">6</div><div style="font-size:13px; color:var(--text-light); font-weight:500;">Lab Exercises</div></div>
+        <div style="text-align:center;"><div style="font-size:36px; font-weight:800; color:var(--primary);">6</div><div style="font-size:13px; color:var(--text-light); font-weight:500;">Circuit Builders</div></div>
+        <div style="text-align:center;"><div style="font-size:36px; font-weight:800; color:var(--primary);">∞</div><div style="font-size:13px; color:var(--text-light); font-weight:500;">Simulations</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 style="text-align:center; font-size:32px; font-weight:800; margin-bottom:8px; letter-spacing:-1px;">How It Works</h2>
+    <p style="text-align:center; color:var(--text-light); margin-bottom:48px; font-size:16px;">Three modes for a complete learning experience</p>
+    <div class="grid grid-3">
+      <div class="card" style="text-align:center; padding:36px;">
+        <div style="width:64px; height:64px; border-radius:18px; background:rgba(0,188,212,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; font-size:28px;">🔧</div>
+        <h3 style="font-size:19px; font-weight:700; margin-bottom:10px;">TP-Specific Circuit Builder</h3>
+        <p style="font-size:14px; color:var(--text-light); line-height:1.7;">Each lab exercise has its own circuit builder with the exact components needed for that experiment</p>
+      </div>
+      <div class="card" style="text-align:center; padding:36px;">
+        <div style="width:64px; height:64px; border-radius:18px; background:rgba(245,158,11,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; font-size:28px;">⚡</div>
+        <h3 style="font-size:19px; font-weight:700; margin-bottom:10px;">Real Simulation</h3>
+        <p style="font-size:14px; color:var(--text-light); line-height:1.7;">Real electrical calculations with safety warnings and visual feedback</p>
+      </div>
+      <div class="card" style="text-align:center; padding:36px;">
+        <div style="width:64px; height:64px; border-radius:18px; background:rgba(16,185,129,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; font-size:28px;">📡</div>
+        <h3 style="font-size:19px; font-weight:700; margin-bottom:10px;">ESP32 Hardware Control</h3>
+        <p style="font-size:14px; color:var(--text-light); line-height:1.7;">Connect to real ESP32 hardware and compare simulation vs reality</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 style="text-align:center; font-size:32px; font-weight:800; margin-bottom:8px; letter-spacing:-1px;">Laboratory Exercises</h2>
+    <p style="text-align:center; color:var(--text-light); margin-bottom:48px; font-size:16px;">Six hands-on experiments — each with its own circuit builder</p>
+    <div class="grid grid-tps" id="homeTpsGrid"></div>
+  </section>
+
+  <section class="container">
+    <h2 style="text-align:center; font-size:32px; font-weight:800; margin-bottom:36px; letter-spacing:-1px;">Our Team</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; max-width:1100px; margin:0 auto;">
+      <div class="card" style="text-align:center; padding:32px;"><div class="avatar avatar-lg" style="margin:0 auto 14px;">M</div><div style="font-weight:700; font-size:17px;">M'hamed <span style="color:var(--primary);">Faris</span></div><div style="font-size:13px; color:var(--text-light); margin-top:4px;">Software Development specialist</div></div>
+      <div class="card" style="text-align:center; padding:32px;"><div class="avatar avatar-lg" style="margin:0 auto 14px;">T</div><div style="font-weight:700; font-size:17px;">Tarik <span style="color:var(--primary);">Malqi</span></div><div style="font-size:13px; color:var(--text-light); margin-top:4px;">Hardware specialist</div></div>
+      <div class="card" style="text-align:center; padding:32px;"><div class="avatar avatar-lg" style="margin:0 auto 14px;">A</div><div style="font-weight:700; font-size:17px;">Abderrazak <span style="color:var(--primary);">BEN RAZZOUQ</span></div><div style="font-size:13px; color:var(--text-light); margin-top:4px;">Pitcher &amp; visionist</div></div>
+      <div class="card" style="text-align:center; padding:32px;"><div class="avatar avatar-lg" style="margin:0 auto 14px;">Y</div><div style="font-weight:700; font-size:17px;">Youness <span style="color:var(--primary);">El Moustaqim</span></div><div style="font-size:13px; color:var(--text-light); margin-top:4px;">Hardware specialist</div></div>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="card" style="background:linear-gradient(135deg, rgba(0,188,212,0.1), rgba(0,188,212,0.02)); border-color:rgba(0,188,212,0.2); text-align:center; padding:48px 32px;">
+      <div style="font-size:48px; margin-bottom:16px;">🏆</div>
+      <h2 style="font-size:24px; font-weight:800; margin-bottom:12px;">Hult Prize Morocco — National Stage</h2>
+      <p style="font-size:15px; color:var(--text-light); max-width:600px; margin:0 auto;">PratiqueLab has reached the national stage of the Hult Prize Morocco competition and participates in BeChangeMaker, targeting schools, universities, and OFPPT vocational centers across Morocco and Africa.</p>
+    </div>
+  </section>
+
+  <footer style="text-align:center; padding:36px 24px; border-top:1px solid var(--border); font-size:13px; color:var(--text-light); margin-top:40px;">
+    © 2026 PratiqueLab — Remote Laboratory Platform for Electronics Education
+  </footer>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <div style="min-height:calc(100vh - 72px); display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div class="card" style="max-width:460px; width:100%; padding:44px;">
+      <div style="text-align:center; margin-bottom:32px;">
+        <div style="font-size:30px; font-weight:800; color:var(--primary); margin-bottom:8px;">Welcome Back</div>
+        <p style="font-size:14px; color:var(--text-light);">Sign in to your PratiqueLab account</p>
+      </div>
+      <div id="loginError"></div>
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-input" id="loginEmail" placeholder="your@email.com"></div>
+      <div class="form-group"><label class="form-label">Password *</label><input type="password" class="form-input" id="loginPassword" placeholder="Min 8 characters"></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="handleLogin()">Sign In</button>
+      <div style="text-align:center; margin-top:24px; font-size:14px; color:var(--text-light);">
+        Don't have an account? <a href="#" onclick="navigate('register'); return false;" style="color:var(--primary); font-weight:600;">Sign Up</a>
+      </div>
+      <div class="alert alert-info" style="margin-top:24px; flex-direction:column; align-items:flex-start;">
+        <strong style="margin-bottom:6px;">🎯 Demo Mode — Try these accounts:</strong>
+        <div style="font-size:12px; line-height:1.8; font-family:'JetBrains Mono', monospace;" id="demoAccountsBox">
+          (loading...)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="page-register">
+  <div style="min-height:calc(100vh - 72px); display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div class="card" style="max-width:500px; width:100%; padding:44px;">
+      <div style="text-align:center; margin-bottom:32px;">
+        <div style="font-size:30px; font-weight:800; color:var(--primary); margin-bottom:8px;">Create Account</div>
+        <p style="font-size:14px; color:var(--text-light);">Join the remote laboratory</p>
+      </div>
+      <div id="registerError"></div>
+      <div class="form-group"><label class="form-label">Full Name *</label><input type="text" class="form-input" id="regName" placeholder="Your full name"></div>
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-input" id="regEmail" placeholder="your@email.com"></div>
+      <div class="form-group"><label class="form-label">Role</label><select class="form-select" id="regRole"><option value="Student">Student</option><option value="Professor">Professor</option></select></div>
+      <div class="form-group"><label class="form-label">Institution</label><input type="text" class="form-input" id="regInstitution" placeholder="Your school"></div>
+      <div class="form-group"><label class="form-label">Password *</label><input type="password" class="form-input" id="regPassword" placeholder="Min 8 characters"></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="handleRegister()">Create Account</button>
+      <div style="text-align:center; margin-top:24px; font-size:14px; color:var(--text-light);">
+        Already have an account? <a href="#" onclick="navigate('login'); return false;" style="color:var(--primary); font-weight:600;">Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD / TPs / TP-DETAIL / USERS / ANALYTICS / SETTINGS / PROFILE  (all use sidebar layout) -->
+<div class="page" id="page-dashboard"><div class="layout-with-sidebar"><aside class="sidebar-nav" id="dashboardSidebar"></aside><main class="main-content" id="dashboardContent"></main></div></div>
+<div class="page" id="page-tps"><div class="layout-with-sidebar"><aside class="sidebar-nav" id="tpsSidebar"></aside><main class="main-content" id="tpsMainContent"></main></div></div>
+<div class="page" id="page-tp-detail"><div class="layout-with-sidebar"><aside class="sidebar-nav" id="tpDetailSidebar"></aside><main class="main-content"><div class="container" id="tpDetailContent"></div></main></div></div>
+<div class="page" id="page-users"><div class="layout-with-sidebar"><aside class="sidebar-nav" id="usersSidebar"></aside><main class="main-content"><div class="container" id="usersContent"></div></main></div></div>
+<div class="page" id="page-analytics"><div class="layout-with-sidebar"><aside class="sidebar-nav" id="analyticsSidebar"></aside><main class="main-content"><div class="container" id="analyticsContent"></div></main></div></div>
+<div class="page" id="page-profile"><div class="layout-with-sidebar"><aside class="sidebar-nav" id="profileSidebar"></aside><main class="main-content"><div class="container" id="profileContent"></div></main></div></div>
+<div class="page" id="page-settings"><div class="layout-with-sidebar"><aside class="sidebar-nav" id="settingsSidebar"></aside><main class="main-content"><div class="container" id="settingsContent"></div></main></div></div>
+
+<!-- Modal mount -->
+<div id="modalMount"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// PratiqueLab — Complete Demo Platform
+// ════════════════════════════════════════════════════════════
+
+// ───── LOGO (will be set on load) ─────
+const LOGO_SRC = 'data:image/png;base64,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';
+
+// ───── TPs DATA ─────
+const TPS = [
+  {
+    id: 1, title: "Voltage Divider", subtitle: "X9C104P Digital Potentiometer",
+    duration: 60, difficulty: "Beginner", icon: "⚡", color: "#00bcd4",
+    concepts: ["Voltage division", "ADC conversion (12-bit)", "Digital potentiometer control"],
+    formula: "Vout = 3.3V × R2 / (R1 + R2)",
+    hardware: "ESP32 + 10kΩ fixed resistor + X9C104P digital potentiometer (0-100kΩ) + Voltmeter",
+    description: "Learn voltage division using a digitally controlled potentiometer. Build the circuit, then adjust R2 to see how Vout changes.",
+    sim: { type: "vdiv" }
+  },
+  {
+    id: 2, title: "Pressure Measurement", subtitle: "3× MPX2200AP + AD623AN",
+    duration: 90, difficulty: "Intermediate", icon: "🔬", color: "#e91e63",
+    concepts: ["Sensor amplification", "Gain calculation (Rg)", "Pressure → water column"],
+    formula: "G = 1 + (100kΩ / Rg)  →  Rg = 2.6kΩ → G ≈ 40",
+    hardware: "ESP32 + 3× MPX2200AP pressure sensors + 3× AD623AN instrumentation amplifiers + Rg resistor",
+    description: "Build a pressure measurement circuit with 3 sensors and instrumentation amplifiers. Adjust the gain by changing Rg.",
+    sim: { type: "pressure" }
+  },
+  {
+    id: 3, title: "LED PWM Control", subtitle: "Pulse Width Modulation",
+    duration: 45, difficulty: "Beginner", icon: "💡", color: "#ff9800",
+    concepts: ["PWM signal", "Duty cycle", "Average power"],
+    formula: "Duty (%) = (TON / T) × 100  •  Vavg = Duty × VCC",
+    hardware: "ESP32 GPIO + LED + 220Ω current limiting resistor + GND",
+    description: "Build a PWM-controlled LED circuit. Connect ESP32 GPIO through a 220Ω resistor to the LED, then adjust the duty cycle.",
+    sim: { type: "pwm" }
+  },
+  {
+    id: 4, title: "DHT22 Sensor", subtitle: "Temperature & Humidity",
+    duration: 60, difficulty: "Intermediate", icon: "🌡️", color: "#4caf50",
+    concepts: ["1-Wire protocol", "Relative humidity", "Dew point"],
+    formula: "Magnus-Tetens approximation for dew point",
+    hardware: "ESP32 + DHT22 (AM2302) + 10kΩ pull-up resistor between DATA and 3.3V",
+    description: "Build the DHT22 temperature/humidity sensor circuit with a 10kΩ pull-up resistor on the DATA line.",
+    sim: { type: "dht22" }
+  },
+  {
+    id: 5, title: "Ultrasonic Distance", subtitle: "HC-SR04 Sensor",
+    duration: 60, difficulty: "Beginner", icon: "📏", color: "#9c27b0",
+    concepts: ["Time-of-flight", "Sound velocity", "Trigger/Echo signals"],
+    formula: "Distance (cm) = (Sound Speed × Echo Time) / 2",
+    hardware: "ESP32 + HC-SR04 (VCC, GND, Trig, Echo)",
+    description: "Connect the HC-SR04 ultrasonic sensor to ESP32. Wire VCC to 5V, Trig and Echo to GPIO pins.",
+    sim: { type: "ultrasonic" }
+  },
+  {
+    id: 6, title: "DC Motor Control", subtitle: "L298N H-Bridge",
+    duration: 75, difficulty: "Advanced", icon: "⚙️", color: "#f44336",
+    concepts: ["H-Bridge operation", "PWM speed control", "Direction reversal"],
+    formula: "Truth table: IN1/IN2 → Forward, Reverse, Brake, Stop",
+    hardware: "ESP32 + L298N H-bridge driver + DC motor + 12V battery",
+    description: "Wire the L298N H-bridge: ESP32 controls IN1, IN2, ENA. Motor connects to OUT1/OUT2. 12V battery powers the motor.",
+    sim: { type: "motor" }
+  }
+];
+
+// Email helper to avoid Cloudflare email obfuscation
+const _e = (u, d) => u + String.fromCharCode(64) + d;
+
+const DEMO_USERS = [
+  { id: 1, name: "M'hamed Faris", email: _e("admin","pratiquelab.ma"), role: "Admin", institution: "OFPPT Agadir", status: "active", joined: "2025-09-01", lastActive: "2026-04-07", avatar: "F", completedTPs: 6, avgGrade: 95 },
+  { id: 2, name: "Tarik Malqi", email: _e("prof","pratiquelab.ma"), role: "Professor", institution: "OFPPT Agadir", status: "active", joined: "2025-09-15", lastActive: "2026-04-06", avatar: "T", completedTPs: 0, avgGrade: 0 },
+  { id: 3, name: "Abderrazak BEN RAZZOUQ", email: _e("abderrazak","pratiquelab.ma"), role: "Professor", institution: "OFPPT Agadir", status: "active", joined: "2025-09-15", lastActive: "2026-04-05", avatar: "A", completedTPs: 0, avgGrade: 0 },
+  { id: 4, name: "Ahmed Benali", email: _e("student","pratiquelab.ma"), role: "Student", institution: "OFPPT Agadir", status: "active", joined: "2025-10-01", lastActive: "2026-04-07", avatar: "A", completedTPs: 4, avgGrade: 82 },
+  { id: 5, name: "Sara Idrissi", email: _e("sara","student.ma"), role: "Student", institution: "Ibn Zohr", status: "active", joined: "2025-10-05", lastActive: "2026-04-06", avatar: "S", completedTPs: 5, avgGrade: 91 },
+  { id: 6, name: "Youssef Amrani", email: _e("youssef","student.ma"), role: "Student", institution: "OFPPT Agadir", status: "suspended", joined: "2025-11-01", lastActive: "2026-03-20", avatar: "Y", completedTPs: 2, avgGrade: 65 },
+  { id: 7, name: "Fatima Zahra", email: _e("fatima","student.ma"), role: "Student", institution: "ENSA Agadir", status: "active", joined: "2025-10-15", lastActive: "2026-04-07", avatar: "F", completedTPs: 6, avgGrade: 97 },
+  { id: 8, name: "Omar Tazi", email: _e("omar","student.ma"), role: "Student", institution: "OFPPT Agadir", status: "active", joined: "2025-11-10", lastActive: "2026-04-02", avatar: "O", completedTPs: 3, avgGrade: 74 },
+];
+
+let state = { currentUser: null, currentPage: 'home', currentTp: null, tpFilter: 'all', simState: {} };
+
+// ───── NAVIGATION ─────
+function navigate(page, params = {}) {
+  const protectedPages = ['dashboard', 'tps', 'tp-detail', 'profile', 'users', 'analytics', 'settings'];
+  if (protectedPages.includes(page) && !state.currentUser) page = 'login';
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(`page-${page}`);
+  if (target) target.classList.add('active');
+  state.currentPage = page;
+
+  if (page === 'home') renderHomeTps();
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'tps') renderTpsList();
+  if (page === 'tp-detail') renderTpDetail(params.tpId);
+  if (page === 'profile') renderProfile();
+  if (page === 'users') renderUsers();
+  if (page === 'analytics') renderAnalytics();
+  if (page === 'settings') renderSettings();
+
+  renderNavbar();
+  window.scrollTo(0, 0);
+}
+
+function renderNavbar() {
+  const u = state.currentUser;
+  const links = document.getElementById('navLinks');
+  if (u) {
+    links.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px; padding:6px 14px; border-radius:10px; background:var(--bg-hover);">
+        <div class="avatar" style="width:32px; height:32px; font-size:13px;">${u.avatar}</div>
+        <span style="font-size:13px; font-weight:600;">${u.name.split(' ')[0]}</span>
+        <span class="badge" style="background:rgba(0,188,212,0.15); color:var(--primary);">${u.role}</span>
+      </div>
+      <button class="nav-link" onclick="logout()" title="Logout">🚪 Logout</button>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+    `;
+  } else {
+    links.innerHTML = `
+      <button class="nav-link" onclick="navigate('login')">Sign In</button>
+      <button class="btn btn-primary btn-small" onclick="navigate('register')">Get Started</button>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+    `;
+  }
+  updateThemeIcon();
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('pl_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  updateThemeIcon();
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('pl_theme', next);
+  updateThemeIcon();
+}
+function updateThemeIcon() {
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+}
+
+// ───── AUTH ─────
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginError');
+  if (!email || !password) {
+    errBox.innerHTML = '<div class="alert alert-error">Please fill all fields</div>';
+    return;
+  }
+  let user = DEMO_USERS.find(u => u.email === email);
+  if (!user) {
+    user = {
+      id: 99, name: email.split('@')[0], email, role: 'Student',
+      institution: 'Demo Institution', status: 'active',
+      joined: new Date().toISOString().split('T')[0],
+      lastActive: new Date().toISOString().split('T')[0],
+      avatar: email[0].toUpperCase(), completedTPs: 0, avgGrade: 0
+    };
+  }
+  state.currentUser = user;
+  localStorage.setItem('pl_user', JSON.stringify(user));
+  toast(`Welcome back, ${user.name.split(' ')[0]}!`);
+  navigate('dashboard');
+}
+
+function handleRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const role = document.getElementById('regRole').value;
+  const institution = document.getElementById('regInstitution').value.trim();
+  const errBox = document.getElementById('registerError');
+  if (!name || !email || !password) { errBox.innerHTML = '<div class="alert alert-error">Please fill all required fields</div>'; return; }
+  if (password.length < 8) { errBox.innerHTML = '<div class="alert alert-error">Password must be at least 8 characters</div>'; return; }
+  const user = {
+    id: Date.now(), name, email, role,
+    institution: institution || 'Not specified', status: 'active',
+    joined: new Date().toISOString().split('T')[0],
+    lastActive: new Date().toISOString().split('T')[0],
+    avatar: name[0].toUpperCase(), completedTPs: 0, avgGrade: 0
+  };
+  state.currentUser = user;
+  localStorage.setItem('pl_user', JSON.stringify(user));
+  toast(`Account created! Welcome, ${name.split(' ')[0]}!`);
+  navigate('dashboard');
+}
+
+function logout() {
+  state.currentUser = null;
+  localStorage.removeItem('pl_user');
+  toast('Logged out');
+  navigate('home');
+}
+
+// ───── SIDEBAR HTML ─────
+function buildSidebarHTML(activePage) {
+  const u = state.currentUser;
+  if (!u) return '';
+  const links = {
+    Admin: [
+      { id: 'dashboard', label: 'Dashboard', icon: '🏠' },
+      { id: 'tps', label: 'Laboratories', icon: '🧪' },
+      { id: 'users', label: 'User Management', icon: '👥' },
+      { id: 'analytics', label: 'Analytics', icon: '📊' },
+      { id: 'settings', label: 'Settings', icon: '⚙️' },
+      { id: 'profile', label: 'My Profile', icon: '👤' },
+    ],
+    Professor: [
+      { id: 'dashboard', label: 'Dashboard', icon: '🏠' },
+      { id: 'tps', label: 'Laboratories', icon: '🧪' },
+      { id: 'users', label: 'My Students', icon: '👥' },
+      { id: 'profile', label: 'My Profile', icon: '👤' },
+    ],
+    Student: [
+      { id: 'dashboard', label: 'Dashboard', icon: '🏠' },
+      { id: 'tps', label: 'Laboratories', icon: '🧪' },
+      { id: 'profile', label: 'My Profile', icon: '👤' },
+    ]
+  };
+  const items = links[u.role] || links.Student;
+  return `
+    <div class="sidebar-section">${u.role} Panel</div>
+    ${items.map(l => `
+      <button class="sidebar-link ${activePage === l.id ? 'active' : ''}" onclick="navigate('${l.id}')">
+        <span class="sidebar-icon">${l.icon}</span>${l.label}
+      </button>
+    `).join('')}
+  `;
+}
+
+// ───── HOME TPs ─────
+function renderHomeTps() {
+  document.getElementById('homeTpsGrid').innerHTML = TPS.map(tp => `
+    <div class="card card-hover" style="border-top:4px solid ${tp.color};" onclick="navigate('login')">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+        <span style="font-size:36px;">${tp.icon}</span>
+        <span class="badge" style="background:${tp.color}20; color:${tp.color};">${tp.difficulty}</span>
+      </div>
+      <h3 style="font-size:18px; font-weight:700; margin-bottom:6px;">TP${tp.id}: ${tp.title}</h3>
+      <p style="font-size:13px; color:var(--text-light); margin-bottom:14px;">${tp.subtitle}</p>
+      <div style="font-size:12px; color:var(--text-light);">🕐 ${tp.duration} min</div>
+    </div>
+  `).join('');
+}
+
+// ───── TOAST ─────
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ───── DASHBOARD ─────
+function renderDashboard() {
+  document.getElementById('dashboardSidebar').innerHTML = buildSidebarHTML('dashboard');
+  const u = state.currentUser;
+  const isAdmin = u.role === 'Admin';
+  const isProf = u.role === 'Professor';
+  const students = DEMO_USERS.filter(x => x.role === 'Student');
+
+  document.getElementById('dashboardContent').innerHTML = `
+    <div class="container">
+      <div style="margin-bottom:36px;">
+        <h1 style="font-size:32px; font-weight:800; margin-bottom:6px; letter-spacing:-1px;">Welcome back, <span style="color:var(--primary);">${u.name.split(' ')[0]}</span></h1>
+        <p style="color:var(--text-light); font-size:15px;">${isAdmin ? "Here's your platform overview" : isProf ? "Manage your classes and student progress" : "Continue your laboratory exercises"}</p>
+      </div>
+      <div class="grid grid-auto" style="margin-bottom:32px;">
+        ${isAdmin ? `
+          <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value" style="color:var(--primary);">${DEMO_USERS.length}</div><div class="stat-change up">↑ 12% vs last month</div></div>
+          <div class="stat-card"><div class="stat-label">Active Sessions</div><div class="stat-value" style="color:var(--success);">14</div><div class="stat-change up">↑ 8%</div></div>
+          <div class="stat-card"><div class="stat-label">TP Completions</div><div class="stat-value" style="color:var(--warning);">247</div><div class="stat-change up">↑ 23%</div></div>
+          <div class="stat-card"><div class="stat-label">ESP32 Connected</div><div class="stat-value" style="color:#9c27b0;">3</div></div>
+        ` : isProf ? `
+          <div class="stat-card"><div class="stat-label">My Students</div><div class="stat-value" style="color:var(--primary);">${students.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Pending Grades</div><div class="stat-value" style="color:var(--warning);">7</div></div>
+          <div class="stat-card"><div class="stat-label">Avg. Class Grade</div><div class="stat-value" style="color:var(--success);">81%</div></div>
+          <div class="stat-card"><div class="stat-label">Active TPs</div><div class="stat-value" style="color:#9c27b0;">6</div></div>
+        ` : `
+          <div class="stat-card"><div class="stat-label">Completed TPs</div><div class="stat-value" style="color:var(--success);">${u.completedTPs}/6</div><div class="progress" style="margin-top:8px;"><div class="progress-fill" style="width:${(u.completedTPs/6)*100}%"></div></div></div>
+          <div class="stat-card"><div class="stat-label">Average Grade</div><div class="stat-value" style="color:var(--primary);">${u.avgGrade}%</div></div>
+          <div class="stat-card"><div class="stat-label">Time Spent</div><div class="stat-value" style="color:var(--warning);">12h</div></div>
+          <div class="stat-card"><div class="stat-label">Circuits Saved</div><div class="stat-value" style="color:#9c27b0;">8</div></div>
+        `}
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 style="font-size:17px; font-weight:700; margin-bottom:18px;">Continue Learning</h3>
+          ${TPS.slice(0,4).map(tp => `
+            <div onclick="navigate('tp-detail',{tpId:${tp.id}})" style="display:flex; align-items:center; gap:14px; padding:14px; border-radius:12px; background:var(--bg-hover); margin-bottom:8px; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.transform='translateX(4px)'" onmouseout="this.style.transform='translateX(0)'">
+              <span style="width:44px; height:44px; border-radius:12px; background:${tp.color}15; display:flex; align-items:center; justify-content:center; font-size:22px;">${tp.icon}</span>
+              <div style="flex:1;">
+                <div style="font-weight:600; font-size:14px;">TP${tp.id}: ${tp.title}</div>
+                <div style="font-size:12px; color:var(--text-light);">${tp.duration} min • ${tp.difficulty}</div>
+              </div>
+              <span style="color:var(--primary); font-size:18px;">→</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="card">
+          <h3 style="font-size:17px; font-weight:700; margin-bottom:18px;">${isAdmin || isProf ? '🏆 Top Students' : '📊 Recent Activity'}</h3>
+          ${(isAdmin || isProf) ? students.sort((a,b) => b.avgGrade - a.avgGrade).slice(0,5).map((s,i) => `
+            <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; margin-bottom:6px; background:var(--bg-hover);">
+              <span style="width:24px; height:24px; border-radius:50%; background:${i===0?'#ffd700':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--bg-card)'}; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:${i<3?'#fff':'var(--text-light)'};">${i+1}</span>
+              <div class="avatar" style="width:32px;height:32px;font-size:12px;">${s.avatar}</div>
+              <div style="flex:1;">
+                <div style="font-weight:600; font-size:13px;">${s.name}</div>
+                <div style="font-size:11px; color:var(--text-light);">${s.completedTPs}/6 TPs</div>
+              </div>
+              <strong style="color:${s.avgGrade>=80?'var(--success)':s.avgGrade>=60?'var(--warning)':'var(--danger)'};">${s.avgGrade}%</strong>
+            </div>
+          `).join('') : `
+            <div style="padding:12px 0; border-bottom:1px solid var(--border);"><div style="font-weight:600; font-size:13px;">⚡ Started TP1: Voltage Divider</div><div style="font-size:11px; color:var(--text-light); margin-top:4px;">2 hours ago</div></div>
+            <div style="padding:12px 0; border-bottom:1px solid var(--border);"><div style="font-weight:600; font-size:13px;">💡 Completed TP3: PWM Control</div><div style="font-size:11px; color:var(--text-light); margin-top:4px;">Yesterday • Grade: 88%</div></div>
+            <div style="padding:12px 0; border-bottom:1px solid var(--border);"><div style="font-weight:600; font-size:13px;">🔧 Saved circuit "RC filter"</div><div style="font-size:11px; color:var(--text-light); margin-top:4px;">2 days ago</div></div>
+            <div style="padding:12px 0;"><div style="font-weight:600; font-size:13px;">🌡️ Started TP4: DHT22 Sensor</div><div style="font-size:11px; color:var(--text-light); margin-top:4px;">3 days ago</div></div>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ───── TPs LIST ─────
+function renderTpsList() {
+  document.getElementById('tpsSidebar').innerHTML = buildSidebarHTML('tps');
+  document.getElementById('tpsMainContent').innerHTML = `
+    <div class="container">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; flex-wrap:wrap; gap:16px;">
+        <div>
+          <h1 style="font-size:32px; font-weight:800; margin-bottom:6px; letter-spacing:-1px;">Laboratory Exercises</h1>
+          <p style="color:var(--text-light); font-size:15px;">6 hands-on experiments — each with its own circuit builder</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="tpFilters">
+          <button class="nav-link active" data-filter="all">All</button>
+          <button class="nav-link" data-filter="Beginner">Beginner</button>
+          <button class="nav-link" data-filter="Intermediate">Intermediate</button>
+          <button class="nav-link" data-filter="Advanced">Advanced</button>
+        </div>
+      </div>
+      <div class="grid grid-tps" id="tpsGrid"></div>
+    </div>
+  `;
+  renderTpsGrid();
+  document.querySelectorAll('#tpFilters button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#tpFilters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tpFilter = btn.dataset.filter;
+      renderTpsGrid();
+    };
+  });
+}
+
+function renderTpsGrid() {
+  const filtered = state.tpFilter === 'all' ? TPS : TPS.filter(t => t.difficulty === state.tpFilter);
+  document.getElementById('tpsGrid').innerHTML = filtered.map(tp => `
+    <div class="card card-hover" onclick="navigate('tp-detail',{tpId:${tp.id}})" style="position:relative; overflow:hidden;">
+      <div style="position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,${tp.color},${tp.color}88);"></div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px; padding-top:8px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span style="width:52px; height:52px; border-radius:14px; background:${tp.color}15; display:flex; align-items:center; justify-content:center; font-size:26px;">${tp.icon}</span>
+          <div>
+            <div style="font-size:12px; font-weight:600; color:${tp.color};">TP${tp.id}</div>
+            <div style="font-size:18px; font-weight:700;">${tp.title}</div>
+          </div>
+        </div>
+        <span class="badge" style="background:${tp.color}20; color:${tp.color};">${tp.difficulty}</span>
+      </div>
+      <p style="font-size:13px; color:var(--text-light); line-height:1.6; margin-bottom:16px;">${tp.description}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px;">
+        ${tp.concepts.map(c => `<span class="chip">${c}</span>`).join('')}
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:var(--text-light);">🕐 ${tp.duration} min</span>
+        <span class="btn btn-primary btn-small">Start Lab →</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ───── PROFILE ─────
+function renderProfile() {
+  document.getElementById('profileSidebar').innerHTML = buildSidebarHTML('profile');
+  const u = state.currentUser;
+  const roleColors = { Admin: 'var(--danger)', Professor: 'var(--info)', Student: 'var(--success)' };
+  const badges = [
+    { name: 'First Circuit', icon: '🔌', earned: true },
+    { name: 'Sim Master', icon: '⚡', earned: true },
+    { name: 'All TPs Done', icon: '🏆', earned: u.completedTPs >= 6 },
+    { name: 'Perfect Score', icon: '💯', earned: u.avgGrade >= 95 },
+    { name: 'Hardware Pro', icon: '🔬', earned: false },
+    { name: 'Speed Runner', icon: '⏱️', earned: true },
+  ];
+  document.getElementById('profileContent').innerHTML = `
+    <div class="card" style="margin-bottom:24px; padding:36px;">
+      <div style="display:flex; gap:28px; align-items:center; flex-wrap:wrap;">
+        <div class="avatar avatar-lg">${u.avatar}</div>
+        <div style="flex:1;">
+          <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">${u.name}</h1>
+          <p style="color:var(--text-light); font-size:14px; margin-bottom:10px;">${u.email}</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge" style="background:${roleColors[u.role]}20; color:${roleColors[u.role]};">${u.role}</span>
+            <span class="badge" style="background:var(--bg-hover); color:var(--text-light);">📍 ${u.institution}</span>
+            <span class="badge" style="background:rgba(0,188,212,0.15); color:var(--primary);">📅 ${u.joined}</span>
+          </div>
+        </div>
+        <button class="btn">✏️ Edit</button>
+      </div>
+    </div>
+    <div class="grid grid-3" style="margin-bottom:24px;">
+      <div class="stat-card"><div class="stat-label">Completed TPs</div><div class="stat-value" style="color:var(--primary);">${u.completedTPs}/6</div><div class="progress" style="margin-top:10px;"><div class="progress-fill" style="width:${(u.completedTPs/6)*100}%"></div></div></div>
+      <div class="stat-card"><div class="stat-label">Average Grade</div><div class="stat-value" style="color:var(--success);">${u.avgGrade}%</div></div>
+      <div class="stat-card"><div class="stat-label">Saved Circuits</div><div class="stat-value" style="color:var(--warning);">8</div></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:17px; font-weight:700; margin-bottom:20px;">🏅 Badges & Achievements</h3>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:14px;">
+        ${badges.map(b => `
+          <div style="text-align:center; padding:20px; border-radius:14px; background:var(--bg-hover); opacity:${b.earned?1:0.4}; border:2px solid ${b.earned?'rgba(0,188,212,0.3)':'var(--border)'};">
+            <div style="font-size:34px; margin-bottom:8px;">${b.icon}</div>
+            <div style="font-size:12px; font-weight:600;">${b.name}</div>
+            ${b.earned ? '<div style="font-size:10px; color:var(--success); margin-top:6px; font-weight:700;">✓ EARNED</div>' : '<div style="font-size:10px; color:var(--text-light); margin-top:6px;">Locked</div>'}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ───── USERS (Admin) ─────
+function renderUsers() {
+  document.getElementById('usersSidebar').innerHTML = buildSidebarHTML('users');
+  document.getElementById('usersContent').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; flex-wrap:wrap; gap:16px;">
+      <div>
+        <h1 style="font-size:32px; font-weight:800; margin-bottom:6px; letter-spacing:-1px;">User Management</h1>
+        <p style="color:var(--text-light); font-size:15px;">${DEMO_USERS.length} users registered</p>
+      </div>
+      <button class="btn btn-primary">+ Add User</button>
+    </div>
+    <div class="card" style="margin-bottom:20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <input type="text" class="form-input" placeholder="🔍 Search by name or email..." style="max-width:340px;" id="userSearch" oninput="filterUsers()">
+      <select class="form-select" style="max-width:200px;" id="userRoleFilter" onchange="filterUsers()">
+        <option value="">All Roles</option>
+        <option value="Admin">Admin</option>
+        <option value="Professor">Professor</option>
+        <option value="Student">Student</option>
+      </select>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div style="overflow-x:auto;">
+        <table class="table">
+          <thead><tr><th>User</th><th>Role</th><th>Institution</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="usersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  filterUsers();
+}
+
+function filterUsers() {
+  const search = (document.getElementById('userSearch')?.value || '').toLowerCase();
+  const roleFilter = document.getElementById('userRoleFilter')?.value || '';
+  const filtered = DEMO_USERS.filter(u => {
+    const matchSearch = u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search);
+    const matchRole = !roleFilter || u.role === roleFilter;
+    return matchSearch && matchRole;
+  });
+  const roleColors = { Admin: 'var(--danger)', Professor: 'var(--info)', Student: 'var(--success)' };
+  document.getElementById('usersTbody').innerHTML = filtered.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="avatar">${u.avatar}</div>
+          <div><div style="font-weight:600;">${u.name}</div><div style="font-size:12px; color:var(--text-light);">${u.email}</div></div>
+        </div>
+      </td>
+      <td><span class="badge" style="background:${roleColors[u.role]}20; color:${roleColors[u.role]};">${u.role}</span></td>
+      <td style="font-size:13px;">${u.institution}</td>
+      <td><span class="badge" style="background:${u.status==='active'?'rgba(16,185,129,0.15)':'rgba(239,68,68,0.15)'}; color:${u.status==='active'?'var(--success)':'var(--danger)'};">${u.status}</span></td>
+      <td style="font-size:12px; color:var(--text-light);">${u.joined}</td>
+      <td>
+        <button class="btn btn-small">Edit</button>
+        <button class="btn btn-small" style="color:${u.status==='active'?'var(--warning)':'var(--success)'};">${u.status==='active'?'Suspend':'Activate'}</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ───── ANALYTICS ─────
+function renderAnalytics() {
+  document.getElementById('analyticsSidebar').innerHTML = buildSidebarHTML('analytics');
+  const weekly = [120, 145, 132, 178, 195, 165, 210];
+  const tpComps = [45, 38, 52, 31, 28, 19];
+  const tpGrades = [85, 78, 92, 71, 88, 64];
+  const w = 480, h = 160;
+  const max = Math.max(...weekly), min = Math.min(...weekly), rng = max - min || 1;
+  const points = weekly.map((v, i) => `${(i / (weekly.length - 1)) * w},${h - ((v - min) / rng) * (h - 20) - 10}`).join(' ');
+
+  document.getElementById('analyticsContent').innerHTML = `
+    <h1 style="font-size:32px; font-weight:800; margin-bottom:6px; letter-spacing:-1px;">Analytics & Statistics</h1>
+    <p style="color:var(--text-light); font-size:15px; margin-bottom:32px;">Platform usage insights and academic performance</p>
+    <div class="grid grid-auto" style="margin-bottom:24px;">
+      <div class="stat-card"><div class="stat-label">Monthly Active Users</div><div class="stat-value" style="color:var(--primary);">247</div><div class="stat-change up">↑ 15%</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Session</div><div class="stat-value" style="color:var(--success);">32m</div><div class="stat-change up">↑ 8%</div></div>
+      <div class="stat-card"><div class="stat-label">Simulation Runs</div><div class="stat-value" style="color:var(--warning);">1,847</div><div class="stat-change up">↑ 32%</div></div>
+      <div class="stat-card"><div class="stat-label">HW Sessions</div><div class="stat-value" style="color:#9c27b0;">89</div><div class="stat-change down">↓ 5%</div></div>
+    </div>
+    <div class="grid grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:20px;">📈 Weekly Active Users</h3>
+        <svg width="100%" viewBox="0 0 ${w} ${h+30}" style="overflow:visible;">
+          <defs><linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00bcd4" stop-opacity="0.4"/><stop offset="100%" stop-color="#00bcd4" stop-opacity="0.02"/></linearGradient></defs>
+          <polygon points="0,${h} ${points} ${w},${h}" fill="url(#chartGrad)"/>
+          <polyline points="${points}" fill="none" stroke="#00bcd4" stroke-width="3" stroke-linecap="round"/>
+          ${weekly.map((v, i) => `<circle cx="${(i/(weekly.length-1))*w}" cy="${h - ((v-min)/rng)*(h-20) - 10}" r="4" fill="#00bcd4"/>`).join('')}
+          ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i) => `<text x="${(i/6)*w}" y="${h+20}" text-anchor="middle" font-size="11" fill="#888">${d}</text>`).join('')}
+        </svg>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:20px;">📊 TP Completions</h3>
+        <div style="display:flex; align-items:flex-end; gap:14px; height:160px;">
+          ${TPS.map((tp, i) => `
+            <div style="flex:1; text-align:center;">
+              <div style="height:${(tpComps[i]/55)*130}px; background:linear-gradient(to top, ${tp.color}, ${tp.color}88); border-radius:8px 8px 0 0; min-height:8px;"></div>
+              <div style="font-size:11px; color:var(--text-light); margin-top:8px; font-weight:600;">TP${tp.id}</div>
+              <div style="font-size:13px; font-weight:700; color:${tp.color};">${tpComps[i]}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:17px; font-weight:700; margin-bottom:20px;">📝 Average Grades per TP</h3>
+      ${TPS.map((tp, i) => `
+        <div style="display:flex; align-items:center; gap:18px; margin-bottom:14px;">
+          <div style="width:80px; font-size:13px; font-weight:600;">${tp.icon} TP${tp.id}</div>
+          <div style="flex:1; height:12px; background:var(--border); border-radius:6px; overflow:hidden;">
+            <div style="width:${tpGrades[i]}%; height:100%; background:linear-gradient(90deg, ${tp.color}, ${tp.color}cc); border-radius:6px;"></div>
+          </div>
+          <div style="width:50px; text-align:right; font-weight:700; color:${tpGrades[i]>=80?'var(--success)':tpGrades[i]>=60?'var(--warning)':'var(--danger)'};">${tpGrades[i]}%</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ───── SETTINGS ─────
+function renderSettings() {
+  document.getElementById('settingsSidebar').innerHTML = buildSidebarHTML('settings');
+  document.getElementById('settingsContent').innerHTML = `
+    <h1 style="font-size:32px; font-weight:800; margin-bottom:6px; letter-spacing:-1px;">System Settings</h1>
+    <p style="color:var(--text-light); font-size:15px; margin-bottom:32px;">Configure platform settings</p>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:22px;">⚙️ General</h3>
+        <div class="form-group"><label class="form-label">Platform Name</label><input type="text" class="form-input" value="PratiqueLab"></div>
+        <div class="form-group"><label class="form-label">Registration Policy</label><select class="form-select"><option>Open Registration</option><option>Requires Approval</option><option>Closed</option></select></div>
+        <div class="form-group"><label class="form-label">Max Session Duration (min)</label><input type="number" class="form-input" value="120"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:22px;">📡 ESP32 Configuration</h3>
+        <div class="form-group"><label class="form-label">ESP32 IP Address</label><input type="text" class="form-input" value="192.168.1.100"></div>
+        <div class="form-group"><label class="form-label">Port</label><input type="text" class="form-input" value="80"></div>
+        <div class="form-group"><label class="form-label">SignalR Hub Path</label><input type="text" class="form-input" value="/hubs/esp32"></div>
+        <div class="alert alert-info">ℹ️ Settings stored in <code>appsettings.json</code></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:22px;">🎨 Branding</h3>
+        <div style="display:flex; gap:16px;">
+          <div style="text-align:center;"><div style="width:56px; height:56px; border-radius:14px; background:#00bcd4; border:2px solid var(--border); margin:0 auto 8px;"></div><div style="font-size:11px; color:var(--text-light);">Primary</div><div style="font-size:10px; font-family:monospace;">#00bcd4</div></div>
+          <div style="text-align:center;"><div style="width:56px; height:56px; border-radius:14px; background:#3a3a3a; border:2px solid var(--border); margin:0 auto 8px;"></div><div style="font-size:11px; color:var(--text-light);">Secondary</div><div style="font-size:10px; font-family:monospace;">#3a3a3a</div></div>
+          <div style="text-align:center;"><div style="width:56px; height:56px; border-radius:14px; background:#fff; border:2px solid var(--border); margin:0 auto 8px;"></div><div style="font-size:11px; color:var(--text-light);">Background</div><div style="font-size:10px; font-family:monospace;">#FFFFFF</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:22px;">🛡️ Security</h3>
+        <div class="form-group"><label class="form-label">Min Password Length</label><input type="number" class="form-input" value="8"></div>
+        <div class="form-group"><label class="form-label">Max Login Attempts</label><input type="number" class="form-input" value="5"></div>
+        <div class="form-group"><label class="form-label">Session Timeout (days)</label><input type="number" class="form-input" value="7"></div>
+      </div>
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════════════════════
+// CIRCUIT BUILDER ENGINE
+// Opens a modal with TP-specific components
+// Supports: drag&drop, waypoint wiring, rotation, flip, delete
+// ════════════════════════════════════════════════════════════
+
+let cb = {
+  components: [],
+  wires: [],
+  nextId: 0,
+  isWiring: false,
+  wireFrom: null,
+  waypoints: [],
+  mousePos: { x: 0, y: 0 },
+  draggedType: null,
+  tpId: null,
+};
+
+function openCircuitBuilder(tpId) {
+  const tp = TPS.find(t => t.id === tpId);
+  const comps = TP_COMPONENTS[tpId] || [];
+  cb = { components: [], wires: [], nextId: 0, isWiring: false, wireFrom: null, waypoints: [], mousePos: {x:0,y:0}, draggedType: null, tpId };
+
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.id = 'cbModal';
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span style="font-size:24px;">${tp.icon}</span>
+          <div>
+            <div style="font-size:11px; font-weight:600; color:${tp.color}; text-transform:uppercase; letter-spacing:1px;">TP${tp.id} • Circuit Builder</div>
+            <div style="font-weight:700; font-size:16px;">${tp.title}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-small" onclick="cbClearAll()">✕ Clear</button>
+          <button class="btn btn-small btn-success" onclick="cbSimulate()">▶ Simulate</button>
+          <button class="modal-close" onclick="closeCircuitBuilder()">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="cb-container">
+          <!-- Sidebar -->
+          <div class="cb-sidebar">
+            <div class="cb-sidebar-title">Components for TP${tp.id}</div>
+            ${comps.map(c => `
+              <div class="cb-component-item" draggable="true" data-type="${c.type}" ondragstart="cbDragStart(event, '${c.type}')">
+                <div class="cb-comp-icon">${c.icon}</div>
+                <div class="cb-comp-info">
+                  <div class="cb-comp-name">${c.name}</div>
+                  <div class="cb-comp-desc">${c.value}</div>
+                </div>
+              </div>
+            `).join('')}
+            <div style="margin-top:20px;">
+              <div class="cb-sidebar-title">Controls</div>
+              <div style="font-size:11px; color:var(--text-light); line-height:1.9;">
+                <strong>Wiring:</strong><br>
+                Click port → click to add corners → click another port<br><br>
+                <strong>Component (hover):</strong><br>
+                <kbd>R</kbd> Rotate CW<br>
+                <kbd>Shift+R</kbd> Rotate CCW<br>
+                <kbd>H</kbd> Flip H<br>
+                <kbd>V</kbd> Flip V<br>
+                <kbd>Del</kbd> Delete
+              </div>
+            </div>
+          </div>
+          <!-- Canvas -->
+          <div class="cb-canvas-container" id="cbCanvasContainer" ondragover="event.preventDefault()" ondrop="cbHandleDrop(event)">
+            <svg class="cb-wires-svg" id="cbWiresSvg"></svg>
+            <div class="cb-circuit-canvas" id="cbCanvas">
+              <div class="cb-empty" id="cbEmpty">
+                <div class="cb-empty-icon">⚡</div>
+                <div class="cb-empty-text">Drag components here to build your circuit</div>
+                <div class="cb-empty-sub">Click a port to start wiring • Click to add corners • Click another port to finish</div>
+              </div>
+            </div>
+          </div>
+          <!-- Properties / Results -->
+          <div class="cb-properties">
+            <div class="cb-sidebar-title">Status</div>
+            <div class="cb-status ready" id="cbStatus">● Ready</div>
+            <div class="cb-sidebar-title">Circuit Info</div>
+            <div style="font-size:12px; color:var(--text-light); line-height:1.8;">
+              <div id="cbCompCount">Components: 0</div>
+              <div id="cbWireCount">Wires: 0</div>
+            </div>
+            <div id="cbResults" style="margin-top:16px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalMount').appendChild(modal);
+
+  // Setup canvas events
+  setTimeout(() => {
+    const canvas = document.getElementById('cbCanvasContainer');
+    canvas.addEventListener('click', cbCanvasClick);
+    canvas.addEventListener('contextmenu', cbCanvasRightClick);
+    canvas.addEventListener('mousemove', cbMouseMove);
+    document.addEventListener('keydown', cbKeyDown);
+  }, 100);
+}
+
+function closeCircuitBuilder() {
+  const m = document.getElementById('cbModal');
+  if (m) m.remove();
+  document.removeEventListener('keydown', cbKeyDown);
+}
+
+// ───── DRAG & DROP ─────
+function cbDragStart(e, type) {
+  cb.draggedType = type;
+  e.dataTransfer.effectAllowed = 'copy';
+}
+
+function cbHandleDrop(e) {
+  e.preventDefault();
+  if (!cb.draggedType) return;
+  const rect = document.getElementById('cbCanvasContainer').getBoundingClientRect();
+  const x = Math.round((e.clientX - rect.left) / 20) * 20;
+  const y = Math.round((e.clientY - rect.top) / 20) * 20;
+  cbAddComponent(cb.draggedType, x, y);
+  cb.draggedType = null;
+}
+
+function cbAddComponent(type, x, y) {
+  const def = TP_COMPONENTS[cb.tpId].find(c => c.type === type);
+  if (!def) return;
+  const comp = {
+    id: cb.nextId++,
+    type, x, y,
+    rotation: 0,
+    flipH: false,
+    flipV: false,
+    name: def.name,
+    value: def.value,
+    width: def.size[0],
+    height: def.size[1],
+    svg: def.icon,
+  };
+  cb.components.push(comp);
+  cbRenderComponent(comp);
+  cbUpdateCounts();
+  document.getElementById('cbEmpty')?.remove();
+}
+
+function cbRenderComponent(comp) {
+  const el = document.createElement('div');
+  el.className = 'cb-placed';
+  el.id = `cb-comp-${comp.id}`;
+  el.style.left = `${comp.x}px`;
+  el.style.top = `${comp.y}px`;
+  el.dataset.compId = comp.id;
+
+  el.innerHTML = `
+    <div class="cb-body">
+      <div class="cb-svg-wrap" style="width:${comp.width}px; height:${comp.height}px; transform:${cbGetTransform(comp)};">
+        ${comp.svg}
+      </div>
+      <div class="cb-label">${comp.name}</div>
+      <div class="cb-value">${comp.value}</div>
+      <div class="cb-toolbar">
+        <button class="cb-tb-btn" onclick="cbRotate(${comp.id}, 90)" title="Rotate CW">↻</button>
+        <button class="cb-tb-btn" onclick="cbRotate(${comp.id}, -90)" title="Rotate CCW">↺</button>
+        <div class="cb-tb-sep"></div>
+        <button class="cb-tb-btn" onclick="cbFlip(${comp.id}, 'h')" title="Flip H">↔</button>
+        <button class="cb-tb-btn" onclick="cbFlip(${comp.id}, 'v')" title="Flip V">↕</button>
+        <div class="cb-tb-sep"></div>
+        <button class="cb-tb-btn" onclick="cbDelete(${comp.id})" title="Delete" style="color:var(--danger);">✕</button>
+      </div>
+      ${cbBuildPorts(comp)}
+    </div>
+  `;
+
+  // Drag to move
+  let isDragging = false, dragOffset = { x: 0, y: 0 };
+  const body = el.querySelector('.cb-body');
+  body.addEventListener('mousedown', (e) => {
+    if (e.target.classList.contains('cb-port') || e.target.closest('.cb-toolbar')) return;
+    isDragging = true;
+    const rect = el.getBoundingClientRect();
+    dragOffset.x = e.clientX - rect.left;
+    dragOffset.y = e.clientY - rect.top;
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const canvasRect = document.getElementById('cbCanvasContainer').getBoundingClientRect();
+    const newX = Math.round((e.clientX - canvasRect.left - dragOffset.x) / 20) * 20;
+    const newY = Math.round((e.clientY - canvasRect.top - dragOffset.y) / 20) * 20;
+    comp.x = newX;
+    comp.y = newY;
+    el.style.left = `${newX}px`;
+    el.style.top = `${newY}px`;
+    cbRenderWires();
+  });
+
+  document.addEventListener('mouseup', () => { isDragging = false; });
+
+  // Port click handlers
+  el.querySelectorAll('.cb-port').forEach(port => {
+    port.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cbHandlePortClick(comp.id, port.dataset.side, port);
+    });
+  });
+
+  document.getElementById('cbCanvas').appendChild(el);
+}
+
+function cbGetTransform(comp) {
+  const sx = comp.flipH ? -1 : 1;
+  const sy = comp.flipV ? -1 : 1;
+  return `rotate(${comp.rotation}deg) scale(${sx}, ${sy})`;
+}
+
+function cbBuildPorts(comp) {
+  // Two ports: left and right (centered vertically) — rotated with component
+  return `
+    <div class="cb-port" data-side="left" style="left:-6px; top:50%; margin-top:-6px;"></div>
+    <div class="cb-port" data-side="right" style="right:-6px; top:50%; margin-top:-6px;"></div>
+  `;
+}
+
+function cbRotate(id, angle) {
+  const comp = cb.components.find(c => c.id === id);
+  if (!comp) return;
+  comp.rotation = (comp.rotation + angle + 360) % 360;
+  const wrap = document.querySelector(`#cb-comp-${id} .cb-svg-wrap`);
+  if (wrap) wrap.style.transform = cbGetTransform(comp);
+  setTimeout(() => cbRenderWires(), 260);
+}
+
+function cbFlip(id, axis) {
+  const comp = cb.components.find(c => c.id === id);
+  if (!comp) return;
+  if (axis === 'h') comp.flipH = !comp.flipH;
+  else comp.flipV = !comp.flipV;
+  const wrap = document.querySelector(`#cb-comp-${id} .cb-svg-wrap`);
+  if (wrap) wrap.style.transform = cbGetTransform(comp);
+  setTimeout(() => cbRenderWires(), 260);
+}
+
+function cbDelete(id) {
+  cb.components = cb.components.filter(c => c.id !== id);
+  cb.wires = cb.wires.filter(w => w.from.compId !== id && w.to.compId !== id);
+  document.getElementById(`cb-comp-${id}`)?.remove();
+  cbRenderWires();
+  cbUpdateCounts();
+  cbMarkConnectedPorts();
+}
+
+function cbClearAll() {
+  if (!confirm('Clear all components and wires?')) return;
+  cb.components = [];
+  cb.wires = [];
+  cb.nextId = 0;
+  document.getElementById('cbCanvas').innerHTML = `
+    <div class="cb-empty" id="cbEmpty">
+      <div class="cb-empty-icon">⚡</div>
+      <div class="cb-empty-text">Drag components here to build your circuit</div>
+      <div class="cb-empty-sub">Click a port to start wiring • Click to add corners • Click another port to finish</div>
+    </div>
+  `;
+  cbRenderWires();
+  cbUpdateCounts();
+  document.getElementById('cbResults').innerHTML = '';
+  cbSetStatus('ready', '● Ready');
+}
+
+// ───── WIRING ─────
+function cbHandlePortClick(compId, side, portEl) {
+  if (!cb.isWiring) {
+    // Start wire
+    cb.isWiring = true;
+    cb.wireFrom = { compId, side };
+    cb.waypoints = [];
+    portEl.classList.add('active');
+    document.getElementById('cbCanvasContainer').classList.add('wiring');
+    cbSetStatus('wiring', '● Wiring... click another port');
+  } else {
+    if (cb.wireFrom.compId === compId && cb.wireFrom.side === side) {
+      cbCancelWiring();
+      return;
+    }
+    // Complete wire
+    cb.wires.push({
+      from: cb.wireFrom,
+      to: { compId, side },
+      waypoints: [...cb.waypoints]
+    });
+    cbFinishWiring();
+  }
+}
+
+function cbCanvasClick(e) {
+  if (!cb.isWiring) return;
+  if (e.target.classList.contains('cb-port')) return;
+  if (e.target.closest('.cb-placed')) return;
+  // Add waypoint
+  const rect = document.getElementById('cbCanvasContainer').getBoundingClientRect();
+  cb.waypoints.push({
+    x: Math.round((e.clientX - rect.left) / 20) * 20,
+    y: Math.round((e.clientY - rect.top) / 20) * 20
+  });
+  cbRenderWires();
+}
+
+function cbCanvasRightClick(e) {
+  e.preventDefault();
+  if (cb.isWiring && cb.waypoints.length > 0) {
+    cb.waypoints.pop();
+    cbRenderWires();
+  }
+}
+
+function cbMouseMove(e) {
+  if (!cb.isWiring) return;
+  const rect = document.getElementById('cbCanvasContainer').getBoundingClientRect();
+  cb.mousePos.x = e.clientX - rect.left;
+  cb.mousePos.y = e.clientY - rect.top;
+  cbRenderWires();
+}
+
+function cbCancelWiring() {
+  cb.isWiring = false;
+  cb.wireFrom = null;
+  cb.waypoints = [];
+  document.querySelectorAll('.cb-port.active').forEach(p => p.classList.remove('active'));
+  document.getElementById('cbCanvasContainer')?.classList.remove('wiring');
+  cbRenderWires();
+  cbSetStatus('ready', '● Ready');
+}
+
+function cbFinishWiring() {
+  cb.isWiring = false;
+  cb.wireFrom = null;
+  cb.waypoints = [];
+  document.querySelectorAll('.cb-port.active').forEach(p => p.classList.remove('active'));
+  document.getElementById('cbCanvasContainer')?.classList.remove('wiring');
+  cbRenderWires();
+  cbMarkConnectedPorts();
+  cbUpdateCounts();
+  cbSetStatus('ready', '● Ready');
+}
+
+function cbGetPortPosition(compId, side) {
+  const comp = cb.components.find(c => c.id === compId);
+  if (!comp) return { x: 0, y: 0 };
+  const cx = comp.x + comp.width / 2;
+  const cy = comp.y + comp.height / 2;
+  // Default port positions (left/right of component, before rotation)
+  let px = side === 'left' ? comp.x : comp.x + comp.width;
+  let py = comp.y + comp.height / 2;
+  // Apply rotation around component center
+  const rad = comp.rotation * Math.PI / 180;
+  const dx = px - cx, dy = py - cy;
+  const rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+  const ry = dx * Math.sin(rad) + dy * Math.cos(rad);
+  return { x: cx + rx, y: cy + ry };
+}
+
+function cbRenderWires() {
+  const svg = document.getElementById('cbWiresSvg');
+  if (!svg) return;
+  svg.innerHTML = '';
+
+  cb.wires.forEach((wire, idx) => {
+    const from = cbGetPortPosition(wire.from.compId, wire.from.side);
+    const to = cbGetPortPosition(wire.to.compId, wire.to.side);
+    const points = [from, ...wire.waypoints, to];
+    cbDrawWire(svg, points, idx);
+  });
+
+  // Preview wire while drawing
+  if (cb.isWiring && cb.wireFrom) {
+    const from = cbGetPortPosition(cb.wireFrom.compId, cb.wireFrom.side);
+    const points = [from, ...cb.waypoints, cb.mousePos];
+    cbDrawPreviewWire(svg, points);
+  }
+}
+
+function cbDrawWire(svg, points, idx) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const path = points.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`)).join(' ');
+
+  // Hit area for click-to-delete
+  const hit = document.createElementNS(ns, 'path');
+  hit.setAttribute('d', path);
+  hit.setAttribute('stroke', 'transparent');
+  hit.setAttribute('stroke-width', '12');
+  hit.setAttribute('fill', 'none');
+  hit.classList.add('cb-hit');
+  hit.addEventListener('click', () => {
+    if (confirm('Delete this wire?')) {
+      cb.wires.splice(idx, 1);
+      cbRenderWires();
+      cbMarkConnectedPorts();
+      cbUpdateCounts();
+    }
+  });
+  svg.appendChild(hit);
+
+  // Visible wire
+  const line = document.createElementNS(ns, 'path');
+  line.setAttribute('d', path);
+  line.setAttribute('stroke', 'var(--primary)');
+  line.setAttribute('stroke-width', '2.5');
+  line.setAttribute('fill', 'none');
+  line.setAttribute('stroke-linecap', 'round');
+  line.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(line);
+
+  // Waypoint dots
+  points.slice(1, -1).forEach(p => {
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', p.x);
+    dot.setAttribute('cy', p.y);
+    dot.setAttribute('r', '4');
+    dot.classList.add('cb-waypoint');
+    svg.appendChild(dot);
+  });
+}
+
+function cbDrawPreviewWire(svg, points) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const path = points.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`)).join(' ');
+  const line = document.createElementNS(ns, 'path');
+  line.setAttribute('d', path);
+  line.setAttribute('stroke', 'var(--warning)');
+  line.setAttribute('stroke-width', '2');
+  line.setAttribute('stroke-dasharray', '6,4');
+  line.setAttribute('fill', 'none');
+  svg.appendChild(line);
+}
+
+function cbMarkConnectedPorts() {
+  document.querySelectorAll('.cb-port').forEach(p => p.classList.remove('connected'));
+  cb.wires.forEach(wire => {
+    [wire.from, wire.to].forEach(end => {
+      const el = document.querySelector(`#cb-comp-${end.compId} .cb-port[data-side="${end.side}"]`);
+      if (el) el.classList.add('connected');
+    });
+  });
+}
+
+function cbUpdateCounts() {
+  document.getElementById('cbCompCount').textContent = `Components: ${cb.components.length}`;
+  document.getElementById('cbWireCount').textContent = `Wires: ${cb.wires.length}`;
+}
+
+function cbSetStatus(type, text) {
+  const el = document.getElementById('cbStatus');
+  if (!el) return;
+  el.className = `cb-status ${type}`;
+  el.textContent = text;
+}
+
+function cbKeyDown(e) {
+  if (e.key === 'Escape' && cb.isWiring) {
+    cbCancelWiring();
+    return;
+  }
+  // Component shortcuts on hover
+  const hovered = document.querySelector('.cb-placed:hover');
+  if (!hovered) return;
+  const id = parseInt(hovered.dataset.compId);
+  if (e.key === 'r' || e.key === 'R') {
+    cbRotate(id, e.shiftKey ? -90 : 90);
+  } else if (e.key === 'h' || e.key === 'H') {
+    cbFlip(id, 'h');
+  } else if (e.key === 'v' || e.key === 'V') {
+    cbFlip(id, 'v');
+  } else if (e.key === 'Delete' || e.key === 'Backspace') {
+    cbDelete(id);
+  }
+}
+
+// ───── SIMULATION (per TP) ─────
+function cbSimulate() {
+  const tp = TPS.find(t => t.id === cb.tpId);
+  if (cb.components.length === 0) {
+    toast('Add components first!');
+    return;
+  }
+  cbSetStatus('running', '● Simulating...');
+
+  // Check ESP32 is present
+  const hasEsp = cb.components.some(c => c.type === 'esp32');
+  if (!hasEsp) {
+    document.getElementById('cbResults').innerHTML = '<div class="cb-warning danger">⚠️ Add an ESP32 to your circuit!</div>';
+    return;
+  }
+
+  let html = '';
+  if (tp.id === 1) {
+    const hasR1 = cb.components.some(c => c.type === 'resistor10k');
+    const hasPot = cb.components.some(c => c.type === 'digiPot');
+    const hasV = cb.components.some(c => c.type === 'voltmeter');
+    if (!hasR1 || !hasPot) {
+      html = '<div class="cb-warning danger">⚠️ Need R1 (10kΩ) and Digital Pot</div>';
+    } else {
+      const r2 = 50000, r1 = 10000, vin = 3.3;
+      const vout = vin * r2 / (r1 + r2);
+      html = `
+        <div class="cb-warning success">✓ Circuit valid!</div>
+        <div class="cb-result"><div class="cb-result-label">Vout (R2=50kΩ)</div><div class="cb-result-value" style="color:var(--primary);">${vout.toFixed(2)}V</div></div>
+        <div class="cb-result"><div class="cb-result-label">Current</div><div class="cb-result-value" style="color:var(--warning);">${((vin/(r1+r2))*1000).toFixed(2)}mA</div></div>
+        ${hasV ? '<div class="cb-warning info">📊 Voltmeter reading: ' + vout.toFixed(2) + 'V</div>' : '<div class="cb-warning caution">💡 Add voltmeter to measure</div>'}
+      `;
+    }
+  } else if (tp.id === 2) {
+    const sensors = cb.components.filter(c => c.type === 'mpx2200').length;
+    const amps = cb.components.filter(c => c.type === 'ad623').length;
+    const hasRg = cb.components.some(c => c.type === 'rgResistor');
+    if (sensors < 3 || amps < 3 || !hasRg) {
+      html = `<div class="cb-warning danger">⚠️ Need 3× MPX2200 + 3× AD623 + Rg<br>Have: ${sensors} sensors, ${amps} amps, Rg: ${hasRg?'✓':'✗'}</div>`;
+    } else {
+      const G = 1 + (100000/2600);
+      html = `
+        <div class="cb-warning success">✓ All sensors connected!</div>
+        <div class="cb-result"><div class="cb-result-label">Gain (Rg=2.6kΩ)</div><div class="cb-result-value" style="color:#e91e63;">G ≈ ${G.toFixed(1)}</div></div>
+        <div class="cb-result"><div class="cb-result-label">Sensors</div><div class="cb-result-value">${sensors}/3</div></div>
+      `;
+    }
+  } else if (tp.id === 3) {
+    const hasR = cb.components.some(c => c.type === 'resistor220');
+    const hasLed = cb.components.some(c => c.type === 'led');
+    if (!hasR) {
+      html = '<div class="cb-warning danger">⚠️ LED needs 220Ω current limiting resistor!</div>';
+    } else if (!hasLed) {
+      html = '<div class="cb-warning caution">Add an LED</div>';
+    } else {
+      const duty = 50, vAvg = 3.3 * duty / 100;
+      html = `
+        <div class="cb-warning success">✓ Circuit valid!</div>
+        <div class="cb-result"><div class="cb-result-label">Duty Cycle</div><div class="cb-result-value" style="color:var(--warning);">${duty}%</div></div>
+        <div class="cb-result"><div class="cb-result-label">Avg Voltage</div><div class="cb-result-value" style="color:var(--primary);">${vAvg.toFixed(2)}V</div></div>
+      `;
+    }
+  } else if (tp.id === 4) {
+    const hasDht = cb.components.some(c => c.type === 'dht22');
+    const hasPullup = cb.components.some(c => c.type === 'resistor10k');
+    if (!hasDht) {
+      html = '<div class="cb-warning caution">Add DHT22 sensor</div>';
+    } else if (!hasPullup) {
+      html = '<div class="cb-warning danger">⚠️ DHT22 DATA pin needs 10kΩ pull-up to 3.3V!</div>';
+    } else {
+      html = `
+        <div class="cb-warning success">✓ DHT22 wired correctly!</div>
+        <div class="cb-result"><div class="cb-result-label">Temperature</div><div class="cb-result-value" style="color:#e91e63;">25.0°C</div></div>
+        <div class="cb-result"><div class="cb-result-label">Humidity</div><div class="cb-result-value" style="color:var(--info);">50%</div></div>
+      `;
+    }
+  } else if (tp.id === 5) {
+    const hasUs = cb.components.some(c => c.type === 'hcsr04');
+    if (!hasUs) {
+      html = '<div class="cb-warning caution">Add HC-SR04 sensor</div>';
+    } else {
+      html = `
+        <div class="cb-warning success">✓ HC-SR04 connected!</div>
+        <div class="cb-result"><div class="cb-result-label">Distance</div><div class="cb-result-value" style="color:#9c27b0;">100 cm</div></div>
+        <div class="cb-result"><div class="cb-result-label">Time of Flight</div><div class="cb-result-value">5832 µs</div></div>
+      `;
+    }
+  } else if (tp.id === 6) {
+    const hasL298 = cb.components.some(c => c.type === 'l298n');
+    const hasMotor = cb.components.some(c => c.type === 'dcMotor');
+    const hasBat = cb.components.some(c => c.type === 'battery12v');
+    if (!hasL298 || !hasMotor || !hasBat) {
+      html = `<div class="cb-warning danger">⚠️ Need L298N + Motor + 12V Battery<br>L298N:${hasL298?'✓':'✗'} Motor:${hasMotor?'✓':'✗'} Battery:${hasBat?'✓':'✗'}</div>`;
+    } else {
+      html = `
+        <div class="cb-warning success">✓ Motor circuit complete!</div>
+        <div class="cb-result"><div class="cb-result-label">Speed (PWM 50%)</div><div class="cb-result-value" style="color:#f44336;">128/255</div></div>
+        <div class="cb-result"><div class="cb-result-label">Direction</div><div class="cb-result-value">FORWARD</div></div>
+      `;
+    }
+  }
+
+  document.getElementById('cbResults').innerHTML = html;
+  setTimeout(() => cbSetStatus('ready', '● Ready'), 2000);
+}
+
+// Each TP has its own specific components
+// ════════════════════════════════════════════════════════════
+
+// SVG component icons (used in sidebar AND placed on canvas)
+const COMP_SVGS = {
+  // ESP32 Module — large block with labeled pins
+  esp32: (c='#00bcd4') => `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="15" width="120" height="70" rx="4" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <rect x="55" y="22" width="50" height="20" rx="2" fill="none" stroke="${c}" stroke-width="1.5"/>
+    <text x="80" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="${c}" font-family="monospace">ESP32</text>
+    <text x="80" y="60" text-anchor="middle" font-size="7" fill="${c}" font-family="monospace">DevKit v1</text>
+    <line x1="0" y1="30" x2="20" y2="30" stroke="${c}" stroke-width="2"/>
+    <line x1="0" y1="50" x2="20" y2="50" stroke="${c}" stroke-width="2"/>
+    <line x1="0" y1="70" x2="20" y2="70" stroke="${c}" stroke-width="2"/>
+    <line x1="140" y1="30" x2="160" y2="30" stroke="${c}" stroke-width="2"/>
+    <line x1="140" y1="50" x2="160" y2="50" stroke="${c}" stroke-width="2"/>
+    <line x1="140" y1="70" x2="160" y2="70" stroke="${c}" stroke-width="2"/>
+    <text x="22" y="28" font-size="6" fill="${c}" font-family="monospace">3V3</text>
+    <text x="22" y="48" font-size="6" fill="${c}" font-family="monospace">GND</text>
+    <text x="22" y="68" font-size="6" fill="${c}" font-family="monospace">GPIO</text>
+    <text x="138" y="28" text-anchor="end" font-size="6" fill="${c}" font-family="monospace">GPIO34</text>
+    <text x="138" y="48" text-anchor="end" font-size="6" fill="${c}" font-family="monospace">GPIO5</text>
+    <text x="138" y="68" text-anchor="end" font-size="6" fill="${c}" font-family="monospace">GPIO18</text>
+  </svg>`,
+
+  // Fixed resistor 10kΩ
+  resistor10k: (c='#00bcd4') => `<svg viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="25" x2="25" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <polyline points="25,25 30,10 40,40 50,10 60,40 70,10 80,40 85,25 95,25" stroke="${c}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+    <line x1="95" y1="25" x2="120" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <text x="60" y="6" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" font-family="monospace">10kΩ</text>
+  </svg>`,
+
+  // Digital potentiometer X9C104P
+  digiPot: (c='#a855f7') => `<svg viewBox="0 0 140 70" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="15" width="100" height="40" rx="3" fill="none" stroke="${c}" stroke-width="2"/>
+    <text x="70" y="32" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" font-family="monospace">X9C104P</text>
+    <text x="70" y="46" text-anchor="middle" font-size="7" fill="${c}" font-family="monospace">100kΩ</text>
+    <line x1="0" y1="25" x2="20" y2="25" stroke="${c}" stroke-width="2"/>
+    <line x1="0" y1="45" x2="20" y2="45" stroke="${c}" stroke-width="2"/>
+    <line x1="120" y1="35" x2="140" y2="35" stroke="${c}" stroke-width="2"/>
+    <text x="22" y="22" font-size="6" fill="${c}" font-family="monospace">VH</text>
+    <text x="22" y="52" font-size="6" fill="${c}" font-family="monospace">INC</text>
+  </svg>`,
+
+  // Voltmeter
+  voltmeter: (c='#f59e0b') => `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="30" x2="20" y2="30" stroke="${c}" stroke-width="2.5"/>
+    <circle cx="50" cy="30" r="22" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <text x="50" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="${c}" font-family="serif">V</text>
+    <line x1="72" y1="30" x2="100" y2="30" stroke="${c}" stroke-width="2.5"/>
+  </svg>`,
+
+  // GND symbol
+  gnd: (c='#3a3a3a') => `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+    <line x1="30" y1="0" x2="30" y2="20" stroke="${c}" stroke-width="2.5"/>
+    <line x1="14" y1="22" x2="46" y2="22" stroke="${c}" stroke-width="3"/>
+    <line x1="20" y1="30" x2="40" y2="30" stroke="${c}" stroke-width="2.5"/>
+    <line x1="26" y1="38" x2="34" y2="38" stroke="${c}" stroke-width="2"/>
+  </svg>`,
+
+  // Pressure sensor MPX2200AP
+  mpx2200: (c='#e91e63') => `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="20" width="80" height="40" rx="4" fill="none" stroke="${c}" stroke-width="2"/>
+    <text x="60" y="38" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" font-family="monospace">MPX2200AP</text>
+    <text x="60" y="50" text-anchor="middle" font-size="7" fill="${c}" font-family="monospace">200 kPa</text>
+    <line x1="0" y1="35" x2="20" y2="35" stroke="${c}" stroke-width="2"/>
+    <line x1="0" y1="50" x2="20" y2="50" stroke="${c}" stroke-width="2"/>
+    <line x1="100" y1="35" x2="120" y2="35" stroke="${c}" stroke-width="2"/>
+    <line x1="100" y1="50" x2="120" y2="50" stroke="${c}" stroke-width="2"/>
+  </svg>`,
+
+  // Instrumentation amplifier AD623AN
+  ad623: (c='#a855f7') => `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="25,15 25,65 95,40" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <text x="50" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="${c}" font-family="monospace">AD623</text>
+    <text x="50" y="50" text-anchor="middle" font-size="6" fill="${c}" font-family="monospace">In-Amp</text>
+    <line x1="0" y1="25" x2="25" y2="25" stroke="${c}" stroke-width="2"/>
+    <line x1="0" y1="55" x2="25" y2="55" stroke="${c}" stroke-width="2"/>
+    <text x="20" y="23" text-anchor="end" font-size="7" fill="${c}">+</text>
+    <text x="20" y="58" text-anchor="end" font-size="7" fill="${c}">−</text>
+    <line x1="95" y1="40" x2="120" y2="40" stroke="${c}" stroke-width="2"/>
+  </svg>`,
+
+  // Rg resistor (gain)
+  rgResistor: (c='#10b981') => `<svg viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="25" x2="25" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <polyline points="25,25 30,10 40,40 50,10 60,40 70,10 80,40 85,25 95,25" stroke="${c}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+    <line x1="95" y1="25" x2="120" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <text x="60" y="6" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" font-family="monospace">Rg=2.6kΩ</text>
+  </svg>`,
+
+  // LED
+  led: (c='#10b981') => `<svg viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="25" x2="38" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <polygon points="38,10 38,40 62,25" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <line x1="62" y1="10" x2="62" y2="40" stroke="${c}" stroke-width="2.5"/>
+    <line x1="62" y1="25" x2="120" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <line x1="54" y1="8" x2="60" y2="1" stroke="${c}" stroke-width="1.5"/>
+    <line x1="58" y1="11" x2="64" y2="4" stroke="${c}" stroke-width="1.5"/>
+  </svg>`,
+
+  // Resistor 220Ω
+  resistor220: (c='#f59e0b') => `<svg viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="25" x2="25" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <polyline points="25,25 30,10 40,40 50,10 60,40 70,10 80,40 85,25 95,25" stroke="${c}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+    <line x1="95" y1="25" x2="120" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <text x="60" y="6" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" font-family="monospace">220Ω</text>
+  </svg>`,
+
+  // DHT22 sensor
+  dht22: (c='#4caf50') => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="15" width="60" height="65" rx="3" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <line x1="25" y1="25" x2="75" y2="25" stroke="${c}" stroke-width="1"/>
+    <line x1="25" y1="32" x2="75" y2="32" stroke="${c}" stroke-width="1"/>
+    <line x1="25" y1="39" x2="75" y2="39" stroke="${c}" stroke-width="1"/>
+    <line x1="25" y1="46" x2="75" y2="46" stroke="${c}" stroke-width="1"/>
+    <text x="50" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="${c}" font-family="monospace">DHT22</text>
+    <line x1="35" y1="80" x2="35" y2="100" stroke="${c}" stroke-width="2"/>
+    <line x1="50" y1="80" x2="50" y2="100" stroke="${c}" stroke-width="2"/>
+    <line x1="65" y1="80" x2="65" y2="100" stroke="${c}" stroke-width="2"/>
+    <text x="35" y="98" text-anchor="middle" font-size="5" fill="${c}">VCC</text>
+    <text x="50" y="98" text-anchor="middle" font-size="5" fill="${c}">DATA</text>
+    <text x="65" y="98" text-anchor="middle" font-size="5" fill="${c}">GND</text>
+  </svg>`,
+
+  // HC-SR04
+  hcsr04: (c='#9c27b0') => `<svg viewBox="0 0 140 80" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="15" width="120" height="50" rx="3" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <circle cx="40" cy="40" r="14" fill="none" stroke="${c}" stroke-width="2"/>
+    <circle cx="100" cy="40" r="14" fill="none" stroke="${c}" stroke-width="2"/>
+    <text x="70" y="74" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" font-family="monospace">HC-SR04</text>
+    <line x1="30" y1="65" x2="30" y2="80" stroke="${c}" stroke-width="2"/>
+    <line x1="55" y1="65" x2="55" y2="80" stroke="${c}" stroke-width="2"/>
+    <line x1="85" y1="65" x2="85" y2="80" stroke="${c}" stroke-width="2"/>
+    <line x1="110" y1="65" x2="110" y2="80" stroke="${c}" stroke-width="2"/>
+  </svg>`,
+
+  // L298N driver
+  l298n: (c='#f44336') => `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="20" width="120" height="60" rx="3" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <text x="80" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="${c}" font-family="monospace">L298N</text>
+    <text x="80" y="58" text-anchor="middle" font-size="7" fill="${c}" font-family="monospace">H-Bridge</text>
+    <line x1="0" y1="35" x2="20" y2="35" stroke="${c}" stroke-width="2"/>
+    <line x1="0" y1="50" x2="20" y2="50" stroke="${c}" stroke-width="2"/>
+    <line x1="0" y1="65" x2="20" y2="65" stroke="${c}" stroke-width="2"/>
+    <line x1="140" y1="35" x2="160" y2="35" stroke="${c}" stroke-width="2"/>
+    <line x1="140" y1="65" x2="160" y2="65" stroke="${c}" stroke-width="2"/>
+    <text x="22" y="33" font-size="6" fill="${c}" font-family="monospace">IN1</text>
+    <text x="22" y="48" font-size="6" fill="${c}" font-family="monospace">IN2</text>
+    <text x="22" y="63" font-size="6" fill="${c}" font-family="monospace">ENA</text>
+    <text x="138" y="33" text-anchor="end" font-size="6" fill="${c}" font-family="monospace">OUT1</text>
+    <text x="138" y="63" text-anchor="end" font-size="6" fill="${c}" font-family="monospace">OUT2</text>
+  </svg>`,
+
+  // DC Motor
+  dcMotor: (c='#f44336') => `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="40" r="28" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <text x="50" y="46" text-anchor="middle" font-size="22" font-weight="800" fill="${c}" font-family="serif">M</text>
+    <line x1="0" y1="30" x2="22" y2="30" stroke="${c}" stroke-width="2"/>
+    <line x1="0" y1="50" x2="22" y2="50" stroke="${c}" stroke-width="2"/>
+  </svg>`,
+
+  // 12V Battery
+  battery12v: (c='#f59e0b') => `<svg viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="25" x2="45" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <line x1="45" y1="8" x2="45" y2="42" stroke="${c}" stroke-width="2.5"/>
+    <line x1="55" y1="14" x2="55" y2="36" stroke="${c}" stroke-width="2.5"/>
+    <line x1="65" y1="8" x2="65" y2="42" stroke="${c}" stroke-width="2.5"/>
+    <line x1="75" y1="14" x2="75" y2="36" stroke="${c}" stroke-width="2.5"/>
+    <line x1="75" y1="25" x2="120" y2="25" stroke="${c}" stroke-width="2.5"/>
+    <text x="60" y="5" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" font-family="monospace">12V</text>
+    <text x="42" y="6" font-size="8" font-weight="700" fill="${c}">+</text>
+    <text x="78" y="6" font-size="8" font-weight="700" fill="${c}">−</text>
+  </svg>`,
+};
+
+// Components per TP — only the ones each TP needs
+const TP_COMPONENTS = {
+  1: [ // Voltage Divider
+    { type: 'esp32', name: 'ESP32', value: 'DevKit v1', size: [160, 100], icon: COMP_SVGS.esp32() },
+    { type: 'resistor10k', name: 'R1 Fixed', value: '10kΩ', size: [120, 50], icon: COMP_SVGS.resistor10k() },
+    { type: 'digiPot', name: 'X9C104P', value: '0-100kΩ', size: [140, 70], icon: COMP_SVGS.digiPot() },
+    { type: 'voltmeter', name: 'Voltmeter', value: '0-3.3V', size: [100, 60], icon: COMP_SVGS.voltmeter() },
+    { type: 'gnd', name: 'Ground', value: 'GND', size: [60, 60], icon: COMP_SVGS.gnd() },
+  ],
+  2: [ // Pressure
+    { type: 'esp32', name: 'ESP32', value: 'DevKit v1', size: [160, 100], icon: COMP_SVGS.esp32() },
+    { type: 'mpx2200', name: 'MPX2200AP', value: '200 kPa', size: [120, 80], icon: COMP_SVGS.mpx2200() },
+    { type: 'ad623', name: 'AD623AN', value: 'In-Amp', size: [120, 80], icon: COMP_SVGS.ad623() },
+    { type: 'rgResistor', name: 'Rg', value: '2.6kΩ', size: [120, 50], icon: COMP_SVGS.rgResistor() },
+    { type: 'gnd', name: 'Ground', value: 'GND', size: [60, 60], icon: COMP_SVGS.gnd() },
+  ],
+  3: [ // PWM LED
+    { type: 'esp32', name: 'ESP32', value: 'DevKit v1', size: [160, 100], icon: COMP_SVGS.esp32() },
+    { type: 'resistor220', name: 'Resistor', value: '220Ω', size: [120, 50], icon: COMP_SVGS.resistor220() },
+    { type: 'led', name: 'LED', value: 'Green 2V', size: [120, 50], icon: COMP_SVGS.led() },
+    { type: 'gnd', name: 'Ground', value: 'GND', size: [60, 60], icon: COMP_SVGS.gnd() },
+  ],
+  4: [ // DHT22
+    { type: 'esp32', name: 'ESP32', value: 'DevKit v1', size: [160, 100], icon: COMP_SVGS.esp32() },
+    { type: 'dht22', name: 'DHT22', value: 'AM2302', size: [100, 100], icon: COMP_SVGS.dht22() },
+    { type: 'resistor10k', name: 'Pull-up', value: '10kΩ', size: [120, 50], icon: COMP_SVGS.resistor10k() },
+    { type: 'gnd', name: 'Ground', value: 'GND', size: [60, 60], icon: COMP_SVGS.gnd() },
+  ],
+  5: [ // HC-SR04
+    { type: 'esp32', name: 'ESP32', value: 'DevKit v1', size: [160, 100], icon: COMP_SVGS.esp32() },
+    { type: 'hcsr04', name: 'HC-SR04', value: 'Ultrasonic', size: [140, 80], icon: COMP_SVGS.hcsr04() },
+    { type: 'gnd', name: 'Ground', value: 'GND', size: [60, 60], icon: COMP_SVGS.gnd() },
+  ],
+  6: [ // DC Motor
+    { type: 'esp32', name: 'ESP32', value: 'DevKit v1', size: [160, 100], icon: COMP_SVGS.esp32() },
+    { type: 'l298n', name: 'L298N', value: 'H-Bridge', size: [160, 100], icon: COMP_SVGS.l298n() },
+    { type: 'dcMotor', name: 'DC Motor', value: '12V', size: [100, 80], icon: COMP_SVGS.dcMotor() },
+    { type: 'battery12v', name: 'Battery', value: '12V', size: [120, 50], icon: COMP_SVGS.battery12v() },
+    { type: 'gnd', name: 'Ground', value: 'GND', size: [60, 60], icon: COMP_SVGS.gnd() },
+  ],
+};
+
+function renderTpDetail(tpId) {
+  const tp = TPS.find(t => t.id === tpId);
+  if (!tp) { navigate('tps'); return; }
+  state.currentTp = tp;
+  document.getElementById('tpDetailSidebar').innerHTML = buildSidebarHTML('tps');
+
+  document.getElementById('tpDetailContent').innerHTML = `
+    <div style="display:flex; align-items:center; gap:18px; margin-bottom:28px; flex-wrap:wrap;">
+      <button class="btn" onclick="navigate('tps')">← Back</button>
+      <div style="flex:1; display:flex; align-items:center; gap:14px;">
+        <span style="font-size:36px;">${tp.icon}</span>
+        <div>
+          <div style="font-size:13px; font-weight:600; color:${tp.color};">TP${tp.id}</div>
+          <h1 style="font-size:28px; font-weight:800; letter-spacing:-1px;">${tp.title}</h1>
+        </div>
+      </div>
+      <span class="badge" style="background:${tp.color}20; color:${tp.color};">${tp.difficulty}</span>
+      <span class="badge" style="background:rgba(59,130,246,0.15); color:var(--info);">🕐 ${tp.duration} min</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTpTab('theory', this)">📖 Theory</button>
+      <button class="tab-btn" onclick="switchTpTab('circuit', this)">🔧 Circuit Builder</button>
+      <button class="tab-btn" onclick="switchTpTab('sim', this)">⚡ Simulation</button>
+      <button class="tab-btn" onclick="switchTpTab('hardware', this)">📟 Hardware</button>
+    </div>
+
+    <div id="tpTabContent"></div>
+  `;
+  showTpTab('theory');
+}
+
+function switchTpTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showTpTab(tab);
+}
+
+function showTpTab(tab) {
+  const tp = state.currentTp;
+  const content = document.getElementById('tpTabContent');
+
+  if (tab === 'theory') {
+    content.innerHTML = `
+      <div class="card">
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:18px; color:${tp.color};">Theory & Concepts</h2>
+        <div style="background:${tp.color}10; border:1px solid ${tp.color}30; border-radius:14px; padding:24px; margin-bottom:28px;">
+          <div style="font-weight:700; margin-bottom:10px; color:${tp.color}; font-size:13px; text-transform:uppercase; letter-spacing:1px;">📐 Key Formula</div>
+          <div style="font-family:'JetBrains Mono', monospace; font-size:18px; font-weight:700;">${tp.formula}</div>
+        </div>
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:14px;">📖 Description</h3>
+        <p style="line-height:1.8; margin-bottom:28px; color:var(--text-light); font-size:15px;">${tp.description}</p>
+        <h3 style="font-size:17px; font-weight:700; margin-bottom:14px;">🎯 Key Concepts</h3>
+        ${tp.concepts.map((c, i) => `
+          <div style="display:flex; align-items:center; gap:14px; padding:14px 18px; border-radius:12px; background:var(--bg-hover); margin-bottom:10px;">
+            <div style="width:32px; height:32px; border-radius:50%; background:${tp.color}20; color:${tp.color}; display:flex; align-items:center; justify-content:center; font-weight:800;">${i+1}</div>
+            <span style="font-weight:500; font-size:15px;">${c}</span>
+          </div>
+        `).join('')}
+        <h3 style="font-size:17px; font-weight:700; margin:28px 0 14px;">🔌 Required Hardware</h3>
+        <div style="background:var(--bg-hover); border-radius:14px; padding:20px; border-left:4px solid ${tp.color};">
+          <div style="display:flex; align-items:center; gap:10px; color:${tp.color}; font-weight:700; margin-bottom:10px;">
+            <span style="font-size:18px;">📟</span> Components
+          </div>
+          <div style="font-size:14px; line-height:1.8;">${tp.hardware}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (tab === 'circuit') {
+    const compList = TP_COMPONENTS[tp.id] || [];
+    content.innerHTML = `
+      <div class="card">
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:14px; color:${tp.color};">🔧 Circuit Builder for ${tp.title}</h2>
+        <p style="color:var(--text-light); font-size:15px; line-height:1.7; margin-bottom:24px;">
+          This circuit builder is configured specifically for <strong>${tp.title}</strong> with only the components you need:
+        </p>
+        <div style="background:var(--bg-hover); border-radius:14px; padding:20px; margin-bottom:24px; border-left:4px solid ${tp.color};">
+          <div style="font-size:13px; font-weight:700; margin-bottom:14px; color:${tp.color};">📦 Available Components for TP${tp.id}</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;">
+            ${compList.map(c => `
+              <div style="display:flex; align-items:center; gap:10px; padding:10px; background:var(--bg-card); border-radius:10px; border:1px solid var(--border);">
+                <div style="width:36px; height:28px;">${c.icon}</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:12px; font-weight:600;">${c.name}</div>
+                  <div style="font-size:10px; color:var(--text-light);">${c.value}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <button class="btn btn-primary btn-large" onclick="openCircuitBuilder(${tp.id})" style="width:100%; justify-content:center;">
+          🚀 Open Circuit Builder for ${tp.title}
+        </button>
+        <div class="alert alert-info" style="margin-top:20px;">
+          💡 <span><strong>How to use:</strong> Drag components from sidebar • Click ports to wire • Press R to rotate • Press Del to delete • Click Simulate to test</span>
+        </div>
+      </div>
+    `;
+  }
+
+  if (tab === 'sim') {
+    content.innerHTML = `
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 style="font-size:18px; font-weight:700; margin-bottom:24px; color:${tp.color};">⚡ Simulation Controls</h3>
+          <div id="simControls"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:18px; font-weight:700; margin-bottom:24px;">📊 Live Results</h3>
+          <div id="simResults"></div>
+        </div>
+      </div>
+    `;
+    initSimulation(tp);
+  }
+
+  if (tab === 'hardware') {
+    content.innerHTML = `
+      <div class="card">
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:20px; color:${tp.color};">📟 ESP32 Hardware Control</h2>
+        <div class="alert alert-warning">
+          ⚠️ <span><strong>Demo Mode:</strong> No real ESP32 connected. Configure ESP32 IP in <code>appsettings.json</code></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; padding:20px; border-radius:14px; background:var(--bg-hover); border:1px solid var(--border); margin-bottom:24px;">
+          <div style="width:14px; height:14px; border-radius:50%; background:var(--danger); animation:pulse 2s infinite;"></div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:15px;">ESP32 Disconnected</div>
+            <div style="font-size:12px; color:var(--text-light);">Configure IP in appsettings.json</div>
+          </div>
+          <button class="btn btn-primary" onclick="toast('🔄 Connecting...'); setTimeout(()=>toast('✓ ESP32 connected (simulated)'),1500);">📡 Simulate Connect</button>
+        </div>
+        <h3 style="font-size:16px; font-weight:700; margin-bottom:14px;">⚙️ Hardware Configuration</h3>
+        <div class="grid grid-2">
+          <div style="padding:16px; border-radius:12px; background:var(--bg-hover);"><div style="font-size:12px; color:var(--text-light); margin-bottom:4px;">ESP32 IP</div><div style="font-family:monospace; font-weight:700;">192.168.1.100</div></div>
+          <div style="padding:16px; border-radius:12px; background:var(--bg-hover);"><div style="font-size:12px; color:var(--text-light); margin-bottom:4px;">API Endpoint</div><div style="font-family:monospace; font-weight:700;">/api/tp${tp.id}/read</div></div>
+          <div style="padding:16px; border-radius:12px; background:var(--bg-hover);"><div style="font-size:12px; color:var(--text-light); margin-bottom:4px;">Port</div><div style="font-family:monospace; font-weight:700;">80</div></div>
+          <div style="padding:16px; border-radius:12px; background:var(--bg-hover);"><div style="font-size:12px; color:var(--text-light); margin-bottom:4px;">Protocol</div><div style="font-family:monospace; font-weight:700;">HTTP / SignalR</div></div>
+        </div>
+      </div>
+    `;
+  }
+}
+// ════════════════════════════════════════════════════════════
+// SIMULATION TAB ENGINE
+// ════════════════════════════════════════════════════════════
+function initSimulation(tp) {
+  const t = tp.sim.type;
+  if (t === 'vdiv') state.simState = { r2: 50000 };
+  else if (t === 'pwm') state.simState = { duty: 50 };
+  else if (t === 'dht22') state.simState = { temp: 25, hum: 50 };
+  else if (t === 'ultrasonic') state.simState = { dist: 100 };
+  else if (t === 'motor') state.simState = { speed: 50, dir: 'forward' };
+  else if (t === 'pressure') state.simState = { p1: 0, p2: 0, p3: 0, gain: 40 };
+  renderSimControls(tp);
+  runSim(tp);
+}
+
+function renderSimControls(tp) {
+  const t = tp.sim.type;
+  const ctrl = document.getElementById('simControls');
+  const s = state.simState;
+  if (!ctrl) return;
+  if (t === 'vdiv') {
+    ctrl.innerHTML = `<label class="form-label">R2 (X9C104P): <strong style="color:${tp.color}">${s.r2.toLocaleString()}Ω</strong></label><input type="range" min="0" max="100000" step="100" value="${s.r2}" class="slider" oninput="updateSim('r2', +this.value)"><div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-light); margin-top:4px;"><span>0Ω</span><span>100kΩ</span></div><div style="margin-top:18px; padding:14px; background:var(--bg-hover); border-radius:10px; font-size:13px; line-height:1.8;"><div><strong>R1 (Fixed):</strong> 10,000Ω</div><div><strong>Vin:</strong> 3.3V (ESP32)</div></div>`;
+  } else if (t === 'pwm') {
+    ctrl.innerHTML = `<label class="form-label">Duty Cycle: <strong style="color:${tp.color}">${s.duty}%</strong></label><input type="range" min="0" max="100" value="${s.duty}" class="slider" oninput="updateSim('duty', +this.value)"><svg id="pwmWave" width="100%" height="80" style="margin-top:18px;"></svg>`;
+    drawPwmWave(tp);
+  } else if (t === 'dht22') {
+    ctrl.innerHTML = `<label class="form-label">Temperature: <strong style="color:#e91e63">${s.temp}°C</strong></label><input type="range" min="-40" max="80" value="${s.temp}" class="slider" oninput="updateSim('temp', +this.value)"><label class="form-label" style="margin-top:18px;">Humidity: <strong style="color:var(--info)">${s.hum}%</strong></label><input type="range" min="0" max="100" value="${s.hum}" class="slider" oninput="updateSim('hum', +this.value)">`;
+  } else if (t === 'ultrasonic') {
+    ctrl.innerHTML = `<label class="form-label">Distance: <strong style="color:${tp.color}">${s.dist} cm</strong></label><input type="range" min="2" max="400" value="${s.dist}" class="slider" oninput="updateSim('dist', +this.value)"><div style="margin-top:18px; height:80px; background:var(--bg-hover); border-radius:12px; position:relative; overflow:hidden; border:1px solid var(--border);"><div style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:28px;">📟</div><div style="position:absolute; left:${Math.min(85,(s.dist/400)*85)}%; top:50%; transform:translateY(-50%); font-size:28px;">🧱</div></div>`;
+  } else if (t === 'motor') {
+    ctrl.innerHTML = `<label class="form-label">Speed: <strong style="color:${tp.color}">${s.speed}%</strong></label><input type="range" min="0" max="100" value="${s.speed}" class="slider" oninput="updateSim('speed', +this.value)"><label class="form-label" style="margin-top:18px;">Direction</label><div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px;">${['forward','reverse','brake','stop'].map(d => `<button class="btn btn-small" onclick="updateSim('dir','${d}'); ${d==='stop'?"updateSim('speed',0);":''}" style="${s.dir===d?`background:${tp.color}; color:#fff; border:none;`:''} text-transform:capitalize;">${d}</button>`).join('')}</div>`;
+  } else if (t === 'pressure') {
+    ctrl.innerHTML = `${[1,2,3].map(n => `<label class="form-label">Sensor ${n}: <strong style="color:${tp.color}">${s['p'+n]} kPa</strong></label><input type="range" min="0" max="200" value="${s['p'+n]}" class="slider" style="margin-bottom:14px;" oninput="updateSim('p${n}', +this.value)">`).join('')}<label class="form-label">Gain (G): <strong style="color:${tp.color}">${s.gain}</strong></label><input type="range" min="1" max="100" value="${s.gain}" class="slider" oninput="updateSim('gain', +this.value)">`;
+  }
+}
+
+function updateSim(key, val) {
+  state.simState[key] = val;
+  renderSimControls(state.currentTp);
+  runSim(state.currentTp);
+}
+
+function drawPwmWave(tp) {
+  const svg = document.getElementById('pwmWave');
+  if (!svg) return;
+  const d = state.simState.duty / 100;
+  let html = '';
+  for (let i = 0; i < 8; i++) {
+    const x = i * 40;
+    html += `<rect x="${x}" y="10" width="${40*d}" height="50" fill="${tp.color}" opacity="0.85"/>`;
+    html += `<rect x="${x}" y="10" width="40" height="50" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+  }
+  svg.innerHTML = html;
+}
+
+function runSim(tp) {
+  const t = tp.sim.type;
+  const s = state.simState;
+  const out = document.getElementById('simResults');
+  if (!out) return;
+  if (t === 'vdiv') {
+    const r1 = 10000, vin = 3.3;
+    const vout = vin * s.r2 / (r1 + s.r2);
+    const cur = (vin / (r1 + s.r2)) * 1000;
+    const pow = (vin * vin / (r1 + s.r2)) * 1000;
+    const ratio = (s.r2 / (r1 + s.r2)) * 100;
+    out.innerHTML = `<div class="result-row"><span>Output Voltage</span><strong style="color:var(--primary); font-size:18px;">${vout.toFixed(3)} V</strong></div><div class="result-row"><span>Current</span><strong style="color:var(--warning); font-size:18px;">${cur.toFixed(3)} mA</strong></div><div class="result-row"><span>Power</span><strong style="color:var(--danger); font-size:18px;">${pow.toFixed(3)} mW</strong></div><div class="result-row"><span>Voltage Ratio</span><strong style="color:var(--success); font-size:18px;">${ratio.toFixed(1)}%</strong></div><div style="margin-top:18px;"><div style="font-size:13px; font-weight:600; margin-bottom:10px;">Output Visualization</div><div style="height:40px; border-radius:10px; background:var(--border); overflow:hidden;"><div style="width:${(vout/3.3)*100}%; height:100%; background:linear-gradient(90deg, var(--primary), var(--primary-dark)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;">${vout.toFixed(2)}V</div></div></div>`;
+  } else if (t === 'pwm') {
+    const avgV = 3.3 * s.duty / 100;
+    out.innerHTML = `<div class="result-row"><span>Duty Cycle</span><strong style="color:var(--primary); font-size:18px;">${s.duty}%</strong></div><div class="result-row"><span>Average Voltage</span><strong style="color:var(--warning); font-size:18px;">${avgV.toFixed(2)} V</strong></div><div class="result-row"><span>Frequency</span><strong style="color:var(--success); font-size:18px;">5000 Hz</strong></div><div style="text-align:center; margin-top:24px;"><div style="display:inline-block; width:100px; height:100px; border-radius:50%; background:radial-gradient(circle, rgba(16,185,129,${s.duty/100}) 0%, transparent 70%); border:3px solid rgba(16,185,129,0.3); display:flex; align-items:center; justify-content:center; font-size:42px;">💡</div><div style="margin-top:10px; font-size:13px; color:var(--text-light);">LED brightness: ${s.duty}%</div></div>`;
+  } else if (t === 'dht22') {
+    const a = 17.27, b = 237.7;
+    const alpha = (a * s.temp) / (b + s.temp) + Math.log(s.hum / 100);
+    const dew = (b * alpha) / (a - alpha);
+    out.innerHTML = `<div class="result-row"><span>Temperature</span><strong style="color:#e91e63; font-size:18px;">${s.temp}°C</strong></div><div class="result-row"><span>Humidity</span><strong style="color:var(--info); font-size:18px;">${s.hum}%</strong></div><div class="result-row"><span>Dew Point</span><strong style="color:var(--primary); font-size:18px;">${dew.toFixed(1)}°C</strong></div>`;
+  } else if (t === 'ultrasonic') {
+    const tof = (s.dist * 2 / (343 * 100)) * 1e6;
+    const valid = s.dist >= 2 && s.dist <= 400;
+    out.innerHTML = `<div class="result-row"><span>Distance</span><strong style="color:${tp.color}; font-size:18px;">${s.dist} cm</strong></div><div class="result-row"><span>Time of Flight</span><strong style="color:var(--warning); font-size:18px;">${tof.toFixed(1)} µs</strong></div><div class="result-row"><span>Speed of Sound</span><strong style="color:var(--info); font-size:18px;">343 m/s</strong></div>${!valid ? '<div class="alert alert-error" style="margin-top:14px;">⚠️ Out of range (2-400cm)</div>' : '<div class="alert alert-success" style="margin-top:14px;">✓ Valid range</div>'}`;
+  } else if (t === 'motor') {
+    const pwm = Math.round(s.speed / 100 * 255);
+    const stateLabel = s.speed === 0 ? 'STOP' : s.dir === 'brake' ? 'BRAKE' : s.dir.toUpperCase();
+    out.innerHTML = `<div class="result-row"><span>Speed</span><strong style="color:${tp.color}; font-size:18px;">${s.speed}%</strong></div><div class="result-row"><span>State</span><strong style="color:var(--info); font-size:18px;">${stateLabel}</strong></div><div class="result-row"><span>PWM Value</span><strong style="color:var(--warning); font-size:18px;">${pwm}/255</strong></div><div style="text-align:center; margin-top:20px;"><div style="display:inline-block; width:90px; height:90px; border-radius:50%; border:4px solid ${tp.color}; display:flex; align-items:center; justify-content:center; font-size:38px; ${s.speed > 0 && s.dir !== 'brake' && s.dir !== 'stop' ? `animation:spin ${Math.max(0.3, 2 - s.speed/60)}s linear infinite ${s.dir==='reverse'?'reverse':'normal'};` : ''}">⚙️</div></div>`;
+  } else if (t === 'pressure') {
+    out.innerHTML = `${[1,2,3].map(n => `<div style="padding:14px 18px; border-radius:12px; background:var(--bg-hover); margin-bottom:10px; border-left:3px solid ${tp.color};"><div style="font-weight:700; font-size:14px; margin-bottom:6px; color:${tp.color};">Sensor ${n}</div><div style="display:flex; gap:20px; font-size:13px;"><span>Pressure: <strong>${s['p'+n]} kPa</strong></span><span>Voltage: <strong>${(s['p'+n] * 0.0002 * s.gain).toFixed(3)} V</strong></span></div></div>`).join('')}<div class="result-row" style="margin-top:14px;"><span>Amplifier Gain</span><strong style="color:${tp.color}; font-size:18px;">G = ${s.gain}</strong></div>`;
+  }
+}
+
+// ───── BOOT ─────
+function init() {
+  document.getElementById('logoImg').src = LOGO_SRC;
+  initTheme();
+  const saved = localStorage.getItem('pl_user');
+  if (saved) { try { state.currentUser = JSON.parse(saved); } catch {} }
+  renderHomeTps();
+  renderNavbar();
+
+  // Inject demo accounts (avoid Cloudflare email obfuscation)
+  const demoBox = document.getElementById('demoAccountsBox');
+  if (demoBox) {
+    const at = String.fromCharCode(64);
+    const dom = 'pratiquelab.ma';
+    demoBox.innerHTML = '👑 admin' + at + dom + '<br>👨‍🏫 prof' + at + dom + '<br>🎓 student' + at + dom + '<br><em style="color:var(--text-light);">(any password works)</em>';
+  }
+}
+init();
+</script>
+
+</body>
+</html>
